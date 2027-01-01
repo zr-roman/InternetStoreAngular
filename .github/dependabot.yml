@@ -5,6 +5,12 @@ updates:
     schedule:
       interval: "weekly"
       day: "monday"
+    # Angular 22 and typescript-eslint require TypeScript <6.1. Revisit on upgrade.
+    ignore:
+      - dependency-name: "typescript"
+        update-types:
+          - "version-update:semver-minor"
+          - "version-update:semver-major"
     groups:
       angular:
         patterns:
