@@ -46,3 +46,7 @@ Thumbs.db
 # Playwright
 /playwright-report/
 /test-results/
+
+# Lighthouse CI
+/.lighthouseci/
+/lighthouse-report/

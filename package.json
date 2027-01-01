@@ -14,7 +14,8 @@
     "security:secrets": "gitleaks git --redact --log-opts=--all .",
     "security": "npm run security:secrets && npm run security:audit",
     "test:coverage": "ng test --watch=false --coverage",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "lighthouse": "npm run build -- --configuration production && lhci autorun"
   },
   "private": true,
   "packageManager": "npm@11.21.3",
@@ -33,6 +34,7 @@
     "@angular/cli": "^22.3.2",
     "@angular/compiler-cli": "^22.3.0",
     "@eslint/js": "^10.0.1",
+    "@lhci/cli": "^0.18.0",
     "@playwright/test": "^1.66.1",
     "@types/node": "^26.6.12",
     "@vitest/coverage-v8": "^5.1.2",
