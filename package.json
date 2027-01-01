@@ -12,7 +12,7 @@
     "analyze": "npm run lint && ngc -p tsconfig.app.json --noEmit && ngc -p tsconfig.spec.json --noEmit && tsc -p tsconfig.e2e.json && npm run knip",
     "security:audit": "npm audit --package-lock-only --include=dev --audit-level=high",
     "security:secrets": "gitleaks git --redact --log-opts=--all .",
-    "security": "npm run security:secrets && npm run security:audit",
+    "security": "npm run security:secrets && npm run security:audit && npm run security:licenses",
     "test:coverage": "ng test --watch=false --coverage",
     "test:e2e": "playwright test",
     "lighthouse": "npm run build -- --configuration production && lhci autorun",
@@ -20,7 +20,8 @@
     "knip": "knip",
     "format:check": "prettier --check src tests",
     "check:architecture": "depcruise --config .dependency-cruiser.json src",
-    "check:duplicates": "jscpd src tests --min-lines 5 --min-tokens 50 --threshold 3"
+    "check:duplicates": "jscpd src tests --min-lines 5 --min-tokens 50 --threshold 3",
+    "security:licenses": "license-checker --summary --no-color --excludePrivatePackages --failOn \"UNKNOWN;UNLICENSED\""
   },
   "private": true,
   "packageManager": "npm@11.21.3",
@@ -51,6 +52,7 @@
     "jscpd": "^5.5.0",
     "jsdom": "^31.0.0",
     "knip": "^6.59.0",
+    "license-checker": "^25.0.1",
     "prettier": "^3.8.1",
     "typescript": "~6.0.2",
     "typescript-eslint": "^8.79.0",
