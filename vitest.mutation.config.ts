@@ -1,3 +1,4 @@
+import '@angular/compiler';
 import { defineConfig } from 'vitest/config';
 
 export default defineConfig({

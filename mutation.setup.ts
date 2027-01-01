@@ -1,5 +1,5 @@
-import { registerLocales } from './src/app/core/i18n/register-locales';
 import '@angular/compiler';
+import { registerLocales } from './src/app/core/i18n/register-locales';
 import { TestBed } from '@angular/core/testing';
 import { BrowserTestingModule, platformBrowserTesting } from '@angular/platform-browser/testing';
 
