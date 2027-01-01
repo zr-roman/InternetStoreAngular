@@ -176,6 +176,45 @@ describe('CartService', () => {
     expect(cart.totalQuantity()).toBe(1);
   });
 
+  it('ignores storage events for other keys and other storage areas', () => {
+    const cart = TestBed.inject(CartService);
+    const data = JSON.stringify([{ productId: book.id, quantity: 1 }]);
+    localStorage.setItem(key, data);
+
+    window.dispatchEvent(
+      new StorageEvent('storage', { key: legacyKey, newValue: data, storageArea: localStorage }),
+    );
+    window.dispatchEvent(
+      new StorageEvent('storage', { key, newValue: data, storageArea: sessionStorage }),
+    );
+
+    expect(cart.isEmpty()).toBe(true);
+  });
+
+  it('reloads the cart when another tab clears storage', () => {
+    const cart = TestBed.inject(CartService);
+    cart.add(book);
+    localStorage.clear();
+
+    window.dispatchEvent(new StorageEvent('storage', { key: null, storageArea: localStorage }));
+
+    expect(cart.isEmpty()).toBe(true);
+  });
+
+  it('keeps the current cart when reading an external change fails', () => {
+    const cart = TestBed.inject(CartService);
+    cart.add(book);
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+      throw new Error('Read denied');
+    });
+
+    window.dispatchEvent(new StorageEvent('storage', { key, storageArea: localStorage }));
+
+    expect(cart.totalQuantity()).toBe(1);
+    expect(warn).toHaveBeenCalledWith('Could not read cart from storage');
+  });
+
   it('keeps the cart usable when storage is unavailable', () => {
     vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
       throw new Error('Read denied');

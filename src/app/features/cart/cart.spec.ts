@@ -12,12 +12,12 @@ describe('Cart', () => {
   beforeEach(() => {
     localStorage.removeItem('tech-store-cart');
     localStorage.removeItem('tech-store-cart-v1');
-    TestBed.inject(LanguageService).language.set('ru');
     TestBed.configureTestingModule({
       providers: [
         { provide: CART_CATALOG, useValue: [product, { ...product, id: 2, name: 'Клавиатура' }] },
       ],
     });
+    TestBed.inject(LanguageService).language.set('ru');
     fixture = TestBed.createComponent(Cart);
     cart = TestBed.inject(CartService);
     view = fixture.nativeElement;
