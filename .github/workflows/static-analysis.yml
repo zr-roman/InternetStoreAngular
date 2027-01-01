@@ -12,7 +12,7 @@ permissions:
 
 jobs:
   analyze:
-    name: Lint and type-check Angular
+    name: Angular static analysis
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -23,5 +23,5 @@ jobs:
           cache: npm
       - name: Install dependencies
         run: npm ci
-      - name: Run ESLint, SonarJS and Angular compiler checks
+      - name: Run ESLint, SonarJS, type checks and Knip
         run: npm run analyze

@@ -9,14 +9,16 @@
     "test": "ng test",
     "lint": "ng lint",
     "lint:fix": "ng lint --fix",
-    "analyze": "npm run lint && ngc -p tsconfig.app.json --noEmit && ngc -p tsconfig.spec.json --noEmit && tsc -p tsconfig.e2e.json",
+    "analyze": "npm run lint && ngc -p tsconfig.app.json --noEmit && ngc -p tsconfig.spec.json --noEmit && tsc -p tsconfig.e2e.json && npm run knip",
     "security:audit": "npm audit --package-lock-only --include=dev --audit-level=high",
     "security:secrets": "gitleaks git --redact --log-opts=--all .",
     "security": "npm run security:secrets && npm run security:audit",
     "test:coverage": "ng test --watch=false --coverage",
     "test:e2e": "playwright test",
     "lighthouse": "npm run build -- --configuration production && lhci autorun",
-    "test:accessibility": "playwright test --config=playwright.accessibility.config.ts"
+    "test:accessibility": "playwright test --config=playwright.accessibility.config.ts",
+    "knip": "knip",
+    "format:check": "prettier --check src tests"
   },
   "private": true,
   "packageManager": "npm@11.21.3",
@@ -24,7 +26,6 @@
     "@angular/common": "^22.3.0",
     "@angular/compiler": "^22.3.0",
     "@angular/core": "^22.3.0",
-    "@angular/forms": "^22.3.0",
     "@angular/platform-browser": "^22.3.0",
     "@angular/router": "^22.3.0",
     "rxjs": "~7.8.0",
@@ -41,13 +42,14 @@
     "@types/node": "^26.6.12",
     "@vitest/coverage-v8": "^5.1.2",
     "angular-eslint": "^22.9.1",
-    "axe-core": "^4.14.1",
     "eslint": "^10.17.0",
     "eslint-plugin-sonarjs": "^4.2.3",
     "jsdom": "^31.0.0",
+    "knip": "^6.59.0",
     "prettier": "^3.8.1",
     "typescript": "~6.0.2",
     "typescript-eslint": "^8.79.0",
-    "vitest": "^5.0.0"
+    "vitest": "^5.0.0",
+    "@angular-eslint/builder": "^22.9.1"
   }
 }
