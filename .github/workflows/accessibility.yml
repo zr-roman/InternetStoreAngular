@@ -7,6 +7,10 @@ on:
     branches: [main]
   workflow_dispatch:
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 permissions:
   contents: read
 
@@ -32,4 +36,12 @@ jobs:
         with:
           name: accessibility-report
           path: accessibility-report/
+          retention-days: 7
+      - name: Upload accessibility failure details
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: accessibility-test-results
+          path: test-results/accessibility/
+          if-no-files-found: ignore
           retention-days: 7
