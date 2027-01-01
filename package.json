@@ -6,7 +6,10 @@
     "start": "ng serve",
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
-    "test": "ng test"
+    "test": "ng test",
+    "lint": "ng lint",
+    "lint:fix": "ng lint --fix",
+    "analyze": "npm run lint && ngc -p tsconfig.app.json --noEmit && ngc -p tsconfig.spec.json --noEmit"
   },
   "private": true,
   "packageManager": "npm@11.21.3",
@@ -24,9 +27,14 @@
     "@angular/build": "^22.3.2",
     "@angular/cli": "^22.3.2",
     "@angular/compiler-cli": "^22.3.0",
+    "@eslint/js": "^10.0.1",
+    "angular-eslint": "^22.9.1",
+    "eslint": "^10.17.0",
+    "eslint-plugin-sonarjs": "^4.2.3",
     "jsdom": "^31.0.0",
     "prettier": "^3.8.1",
     "typescript": "~6.0.2",
+    "typescript-eslint": "^8.79.0",
     "vitest": "^5.0.0"
   }
 }
