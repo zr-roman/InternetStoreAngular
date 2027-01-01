@@ -1,7 +1,7 @@
 import { LanguageService } from '../../core/services/language.service';
 import { Component, inject } from '@angular/core';
 import { ProductCard } from './product-card/product-card';
-import { PRODUCTS } from './products';
+import { PRODUCTS } from '../../core/data/products';
 import { Product } from '../../core/models/product';
 import { CartService } from '../../core/services/cart.service';
 

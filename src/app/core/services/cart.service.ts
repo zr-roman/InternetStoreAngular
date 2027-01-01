@@ -1,5 +1,5 @@
 import { computed, Injectable, signal, effect } from '@angular/core';
-import { PRODUCTS } from '../../features/catalog/products';
+import { PRODUCTS } from '../data/products';
 import { CartItem } from '../models/cart-item';
 import { Product } from '../models/product';
 

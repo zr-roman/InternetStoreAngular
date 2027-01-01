@@ -1,0 +1,74 @@
+{
+  "forbidden": [
+    {
+      "name": "no-circular",
+      "severity": "error",
+      "from": {},
+      "to": {
+        "circular": true
+      }
+    },
+    {
+      "name": "core-is-independent",
+      "severity": "error",
+      "from": {
+        "path": "^src/app/core/"
+      },
+      "to": {
+        "path": "^src/app/",
+        "pathNot": "^src/app/core/"
+      }
+    },
+    {
+      "name": "shared-only-depends-on-core-and-shared",
+      "severity": "error",
+      "from": {
+        "path": "^src/app/shared/"
+      },
+      "to": {
+        "path": "^src/app/",
+        "pathNot": "^src/app/(core|shared)/"
+      }
+    },
+    {
+      "name": "no-cross-feature-imports",
+      "severity": "error",
+      "from": {
+        "path": "^src/app/features/([^/]+)/"
+      },
+      "to": {
+        "path": "^src/app/features/",
+        "pathNot": "^src/app/features/$1/"
+      }
+    },
+    {
+      "name": "no-test-imports",
+      "severity": "error",
+      "from": {
+        "path": "^src/",
+        "pathNot": "[.](spec|test)[.]ts$"
+      },
+      "to": {
+        "path": "(^tests/|[.](spec|test)[.]ts$)"
+      }
+    },
+    {
+      "name": "no-unresolved-local-imports",
+      "severity": "error",
+      "from": {},
+      "to": {
+        "couldNotResolve": true,
+        "path": "^[.]"
+      }
+    }
+  ],
+  "options": {
+    "tsConfig": {
+      "fileName": "tsconfig.app.json"
+    },
+    "tsPreCompilationDeps": true,
+    "doNotFollow": {
+      "path": "node_modules"
+    }
+  }
+}

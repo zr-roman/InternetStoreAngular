@@ -3,7 +3,7 @@ import { LanguageService } from '../../core/services/language.service';
 import { vi } from 'vitest';
 import { CartService } from '../../core/services/cart.service';
 import { Catalog } from './catalog';
-import { PRODUCTS } from './products';
+import { PRODUCTS } from '../../core/data/products';
 
 describe('Catalog', () => {
   const add = vi.fn();
