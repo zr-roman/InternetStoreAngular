@@ -27,3 +27,5 @@ jobs:
         run: npm run analyze
       - name: Check circular dependencies and architecture with Dependency Cruiser
         run: npm run check:architecture
+      - name: Check code duplication with jscpd
+        run: npm run check:duplicates
