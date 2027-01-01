@@ -12,7 +12,8 @@
     "analyze": "npm run lint && ngc -p tsconfig.app.json --noEmit && ngc -p tsconfig.spec.json --noEmit",
     "security:audit": "npm audit --package-lock-only --include=dev --audit-level=high",
     "security:secrets": "gitleaks git --redact --log-opts=--all .",
-    "security": "npm run security:secrets && npm run security:audit"
+    "security": "npm run security:secrets && npm run security:audit",
+    "test:coverage": "ng test --watch=false --coverage"
   },
   "private": true,
   "packageManager": "npm@11.21.3",
@@ -31,6 +32,7 @@
     "@angular/cli": "^22.3.2",
     "@angular/compiler-cli": "^22.3.0",
     "@eslint/js": "^10.0.1",
+    "@vitest/coverage-v8": "^5.1.2",
     "angular-eslint": "^22.9.1",
     "eslint": "^10.17.0",
     "eslint-plugin-sonarjs": "^4.2.3",
