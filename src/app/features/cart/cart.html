@@ -28,15 +28,11 @@
 
       <span>
         {{
-          item.product.price * item.quantity
-            | currency:'USD':'symbol':'1.0-0':i18n.locale()
+          item.product.price * item.quantity | currency: 'USD' : 'symbol' : '1.0-0' : i18n.locale()
         }}
       </span>
 
-      <button
-        type="button"
-        (click)="cartService.remove(item.product.id)"
-      >
+      <button type="button" (click)="cartService.remove(item.product.id)">
         {{ i18n.text().remove }}
       </button>
     </article>
@@ -47,7 +43,7 @@
   @if (!cartService.isEmpty()) {
     <h3>
       {{ i18n.text().total }}:
-      {{ cartService.totalPrice() | currency:'USD':'symbol':'1.0-0':i18n.locale() }}
+      {{ cartService.totalPrice() | currency: 'USD' : 'symbol' : '1.0-0' : i18n.locale() }}
     </h3>
 
     <button type="button" (click)="cartService.clear()">

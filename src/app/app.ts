@@ -7,7 +7,6 @@ import { Cart } from './features/cart/cart';
   selector: 'app-root',
   imports: [Header, Catalog, Cart],
   templateUrl: './app.html',
-  styleUrl: './app.scss'
+  styleUrl: './app.scss',
 })
-
 export class App {}

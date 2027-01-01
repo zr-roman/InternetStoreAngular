@@ -1,0 +1,13 @@
+node_modules/
+package-lock.json
+.angular/
+dist/
+out-tsc/
+coverage/
+playwright-report/
+test-results/
+accessibility-report/
+lighthouse-report/
+.lighthouseci/
+.stryker-tmp/
+reports/

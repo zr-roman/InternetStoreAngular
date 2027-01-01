@@ -6,20 +6,20 @@ export const PRODUCTS: Product[] = [
     name: 'Ноутбук',
     description: '16 ГБ RAM, SSD 512 ГБ',
     price: 899,
-    stock: 10
+    stock: 10,
   },
   {
     id: 2,
     name: 'Смартфон',
     description: 'OLED-дисплей, 256 ГБ',
     price: 599,
-    stock: 5
+    stock: 5,
   },
   {
     id: 3,
     name: 'Наушники',
     description: 'Беспроводные, с шумоподавлением',
     price: 99,
-    stock: 15
-  }
+    stock: 15,
+  },
 ];

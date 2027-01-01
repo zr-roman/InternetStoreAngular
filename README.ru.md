@@ -38,40 +38,42 @@ npm start
 
 Выполняй команды из корня репозитория. Перед первым запуском Playwright установи Chromium командой `npx playwright install --only-shell chromium`. В Linux для CI добавь флаг `--with-deps`. Проверки E2E и доступности запускают Angular на одном порту `4317`, поэтому выполняй их по очереди.
 
-| Команда | Назначение |
-| --- | --- |
-| `npm test` | Запуск тестов Angular с перезапуском при изменении файлов |
-| `npm run test:coverage` | Однократный запуск Vitest с проверкой порогов покрытия V8 |
-| `npm run test:mutation` | Мутационное тестирование [сервисов](stryker.config.json) через Stryker |
-| `npm run test:e2e` | [Сценарии магазина](tests/e2e/store.spec.ts) в настольном и мобильном профилях Chromium |
-| `npm run test:accessibility` | Проверка [состояний магазина](tests/accessibility/store.spec.ts) через axe-core |
-| `npm run analyze` | ESLint, SonarJS, проверки Angular и TypeScript, поиск неиспользуемого кода через Knip |
-| `npm run check:architecture` | Поиск циклов и [запрещённых зависимостей](.dependency-cruiser.json) |
-| `npm run check:duplicates` | Поиск дублирования в коде и тестах через jscpd |
-| `npm run format:check` | Проверка форматирования через Prettier |
-| `npm run security` | Gitleaks, npm audit и license-checker. Предварительно установи [Gitleaks](https://github.com/gitleaks/gitleaks) и добавь его в PATH |
-| `npm run build` | Production-сборка в `dist/internet-store/browser/` |
-| `npm run lighthouse` | Сборка и замеры мобильной производительности. Требуется установленный Chrome |
+| Команда                      | Назначение                                                                                                                          |
+| ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `npm test`                   | Запуск тестов Angular с перезапуском при изменении файлов                                                                           |
+| `npm run test:coverage`      | Однократный запуск Vitest с проверкой порогов покрытия V8                                                                           |
+| `npm run test:mutation`      | Мутационное тестирование [сервисов](stryker.config.json) через Stryker                                                              |
+| `npm run test:e2e`           | [Сценарии магазина](tests/e2e/store.spec.ts) в настольном и мобильном профилях Chromium                                             |
+| `npm run test:accessibility` | Проверка [состояний магазина](tests/accessibility/store.spec.ts) через axe-core                                                     |
+| `npm run analyze`            | ESLint, SonarJS, проверки Angular и TypeScript, поиск неиспользуемого кода через Knip                                               |
+| `npm run check:architecture` | Поиск циклов и [запрещённых зависимостей](.dependency-cruiser.json)                                                                 |
+| `npm run check:duplicates`   | Поиск дублирования в коде и тестах через jscpd                                                                                      |
+| `npm run lint`               | ESLint для Angular, тестов и корневых конфигураций TS/JS                                                                            |
+| `npm run format`             | Применить Prettier к исходникам, тестам, документации, настройкам и workflow                                                        |
+| `npm run format:check`       | Проверить форматирование без записи изменений, как в CI                                                                             |
+| `npm run security`           | Gitleaks, npm audit и license-checker. Предварительно установи [Gitleaks](https://github.com/gitleaks/gitleaks) и добавь его в PATH |
+| `npm run build`              | Production-сборка в `dist/internet-store/browser/`                                                                                  |
+| `npm run lighthouse`         | Сборка и замеры мобильной производительности. Требуется установленный Chrome                                                        |
 
 ## Непрерывная интеграция
 
 [GitHub Actions](https://github.com/zr-roman/InternetStoreAngular/actions) запускает проверки при push в `main` и при создании или обновлении Pull Request в эту ветку.
 
-| Рабочий процесс | Проверки и пороги |
-| --- | --- |
-| [Build](.github/workflows/build.yml) | Начальный пакет до 1 МБ, стили отдельного компонента до 8 КБ |
-| [Tests](.github/workflows/tests.yml) | E2E, покрытие строк, инструкций и функций ≥ 80%, ветвей ≥ 75%, доля обнаруженных мутаций ≥ 75% |
-| [Static analysis](.github/workflows/static-analysis.yml) | Линтинг, типизация, неиспользуемый код, архитектурные правила и дублирование ≤ 3% |
-| [Security](.github/workflows/security.yml) | npm audit, проверка лицензий, Gitleaks, CodeQL и Dependency Review. CodeQL также запускается еженедельно |
-| [Accessibility](.github/workflows/accessibility.yml) | Автоматические проверки axe-core в настольном и мобильном профилях |
-| [Lighthouse](.github/workflows/lighthouse.yml) | Медиана трёх замеров для каждой метрики. Performance ≥ 90, LCP ≤ 2,5 с, TBT ≤ 200 мс, CLS ≤ 0,1 |
+| Рабочий процесс                                          | Проверки и пороги                                                                                        |
+| -------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| [Build](.github/workflows/build.yml)                     | Начальный пакет до 1 МБ, стили отдельного компонента до 8 КБ                                             |
+| [Tests](.github/workflows/tests.yml)                     | E2E, покрытие строк, инструкций и функций ≥ 80%, ветвей ≥ 75%, доля обнаруженных мутаций ≥ 75%           |
+| [Static analysis](.github/workflows/static-analysis.yml) | Prettier, линтинг, типизация, неиспользуемый код, архитектурные правила и дублирование ≤ 3%              |
+| [Security](.github/workflows/security.yml)               | npm audit, проверка лицензий, Gitleaks, CodeQL и Dependency Review. CodeQL также запускается еженедельно |
+| [Accessibility](.github/workflows/accessibility.yml)     | Автоматические проверки axe-core в настольном и мобильном профилях                                       |
+| [Lighthouse](.github/workflows/lighthouse.yml)           | Медиана трёх замеров для каждой метрики. Performance ≥ 90, LCP ≤ 2,5 с, TBT ≤ 200 мс, CLS ≤ 0,1          |
 
 ## Локальные отчёты
 
-| Инструмент | HTML-отчёт |
-| --- | --- |
-| Vitest | `coverage/internet-store/index.html` |
-| Stryker | `reports/mutation/mutation.html` |
-| Playwright | `playwright-report/index.html` |
-| axe-core | `accessibility-report/index.html` |
-| Lighthouse CI | `lighthouse-report/*.html` |
+| Инструмент    | HTML-отчёт                           |
+| ------------- | ------------------------------------ |
+| Vitest        | `coverage/internet-store/index.html` |
+| Stryker       | `reports/mutation/mutation.html`     |
+| Playwright    | `playwright-report/index.html`       |
+| axe-core      | `accessibility-report/index.html`    |
+| Lighthouse CI | `lighthouse-report/*.html`           |

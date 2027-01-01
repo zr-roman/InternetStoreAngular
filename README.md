@@ -38,40 +38,42 @@ Open [localhost:4200](http://localhost:4200/). If that port is busy, run `npm st
 
 Run these commands from the repository root. Install Chromium once for the Playwright suites with `npx playwright install --only-shell chromium`. On Linux CI, add `--with-deps`. Both suites start Angular on port `4317`, so run them one at a time.
 
-| Command | Purpose |
-| --- | --- |
-| `npm test` | Run Angular tests in watch mode |
-| `npm run test:coverage` | Run Vitest once and enforce V8 coverage thresholds |
-| `npm run test:mutation` | Run Stryker against [core services](stryker.config.json) |
-| `npm run test:e2e` | Run [store scenarios](tests/e2e/store.spec.ts) in desktop and mobile Chromium |
-| `npm run test:accessibility` | Check [storefront states](tests/accessibility/store.spec.ts) with axe-core |
-| `npm run analyze` | Run ESLint, SonarJS, Angular and TypeScript checks, then Knip |
-| `npm run check:architecture` | Detect cycles and [forbidden dependencies](.dependency-cruiser.json) |
-| `npm run check:duplicates` | Scan source and tests for duplication with jscpd |
-| `npm run format:check` | Check formatting with Prettier |
-| `npm run security` | Run Gitleaks, npm audit and license-checker. Install [Gitleaks](https://github.com/gitleaks/gitleaks) on your PATH first |
-| `npm run build` | Build production files into `dist/internet-store/browser/` |
-| `npm run lighthouse` | Build and measure mobile performance using a local Chrome installation |
+| Command                      | Purpose                                                                                                                  |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `npm test`                   | Run Angular tests in watch mode                                                                                          |
+| `npm run test:coverage`      | Run Vitest once and enforce V8 coverage thresholds                                                                       |
+| `npm run test:mutation`      | Run Stryker against [core services](stryker.config.json)                                                                 |
+| `npm run test:e2e`           | Run [store scenarios](tests/e2e/store.spec.ts) in desktop and mobile Chromium                                            |
+| `npm run test:accessibility` | Check [storefront states](tests/accessibility/store.spec.ts) with axe-core                                               |
+| `npm run analyze`            | Run ESLint, SonarJS, Angular and TypeScript checks, then Knip                                                            |
+| `npm run check:architecture` | Detect cycles and [forbidden dependencies](.dependency-cruiser.json)                                                     |
+| `npm run check:duplicates`   | Scan source and tests for duplication with jscpd                                                                         |
+| `npm run lint`               | Lint Angular code, tests and root TS/JS configuration files                                                              |
+| `npm run format`             | Format source, tests, docs, configuration and workflows with Prettier                                                    |
+| `npm run format:check`       | Check the same files without writing changes, as in CI                                                                   |
+| `npm run security`           | Run Gitleaks, npm audit and license-checker. Install [Gitleaks](https://github.com/gitleaks/gitleaks) on your PATH first |
+| `npm run build`              | Build production files into `dist/internet-store/browser/`                                                               |
+| `npm run lighthouse`         | Build and measure mobile performance using a local Chrome installation                                                   |
 
 ## Continuous integration
 
 [GitHub Actions](https://github.com/zr-roman/InternetStoreAngular/actions) runs the following workflows on pushes to `main` and pull requests targeting it.
 
-| Workflow | Checks and limits |
-| --- | --- |
-| [Build](.github/workflows/build.yml) | Initial bundle up to 1 MB and individual component styles up to 8 kB |
-| [Tests](.github/workflows/tests.yml) | E2E scenarios, 80% minimum coverage for lines, statements and functions, 75% for branches, mutation score ≥ 75% |
-| [Static analysis](.github/workflows/static-analysis.yml) | Linting, type checks, unused code, architecture rules and ≤ 3% duplication |
-| [Security](.github/workflows/security.yml) | npm audit, license checks, Gitleaks, CodeQL and Dependency Review. CodeQL also runs weekly |
-| [Accessibility](.github/workflows/accessibility.yml) | Automated axe-core checks on desktop and mobile |
-| [Lighthouse](.github/workflows/lighthouse.yml) | Median of three runs per metric. Performance ≥ 90, LCP ≤ 2.5 s, TBT ≤ 200 ms and CLS ≤ 0.1 |
+| Workflow                                                 | Checks and limits                                                                                               |
+| -------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| [Build](.github/workflows/build.yml)                     | Initial bundle up to 1 MB and individual component styles up to 8 kB                                            |
+| [Tests](.github/workflows/tests.yml)                     | E2E scenarios, 80% minimum coverage for lines, statements and functions, 75% for branches, mutation score ≥ 75% |
+| [Static analysis](.github/workflows/static-analysis.yml) | Prettier, linting, type checks, unused code, architecture rules and ≤ 3% duplication                            |
+| [Security](.github/workflows/security.yml)               | npm audit, license checks, Gitleaks, CodeQL and Dependency Review. CodeQL also runs weekly                      |
+| [Accessibility](.github/workflows/accessibility.yml)     | Automated axe-core checks on desktop and mobile                                                                 |
+| [Lighthouse](.github/workflows/lighthouse.yml)           | Median of three runs per metric. Performance ≥ 90, LCP ≤ 2.5 s, TBT ≤ 200 ms and CLS ≤ 0.1                      |
 
 ## Local reports
 
-| Tool | HTML report |
-| --- | --- |
-| Vitest | `coverage/internet-store/index.html` |
-| Stryker | `reports/mutation/mutation.html` |
-| Playwright | `playwright-report/index.html` |
-| axe-core | `accessibility-report/index.html` |
-| Lighthouse CI | `lighthouse-report/*.html` |
+| Tool          | HTML report                          |
+| ------------- | ------------------------------------ |
+| Vitest        | `coverage/internet-store/index.html` |
+| Stryker       | `reports/mutation/mutation.html`     |
+| Playwright    | `playwright-report/index.html`       |
+| axe-core      | `accessibility-report/index.html`    |
+| Lighthouse CI | `lighthouse-report/*.html`           |

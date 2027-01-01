@@ -1,30 +1,30 @@
 version: 2
 updates:
-  - package-ecosystem: "npm"
-    directory: "/"
+  - package-ecosystem: 'npm'
+    directory: '/'
     schedule:
-      interval: "weekly"
-      day: "monday"
+      interval: 'weekly'
+      day: 'monday'
     # Angular 22 and typescript-eslint require TypeScript <6.1. Revisit on upgrade.
     ignore:
-      - dependency-name: "typescript"
+      - dependency-name: 'typescript'
         update-types:
-          - "version-update:semver-minor"
-          - "version-update:semver-major"
+          - 'version-update:semver-minor'
+          - 'version-update:semver-major'
     groups:
       angular:
         patterns:
-          - "@angular/*"
-          - "@angular-devkit/*"
-          - "angular-eslint"
-          - "@angular-eslint/*"
+          - '@angular/*'
+          - '@angular-devkit/*'
+          - 'angular-eslint'
+          - '@angular-eslint/*'
     commit-message:
-      prefix: "chore(deps)"
+      prefix: 'chore(deps)'
 
-  - package-ecosystem: "github-actions"
-    directory: "/"
+  - package-ecosystem: 'github-actions'
+    directory: '/'
     schedule:
-      interval: "weekly"
-      day: "monday"
+      interval: 'weekly'
+      day: 'monday'
     commit-message:
-      prefix: "ci(deps)"
+      prefix: 'ci(deps)'

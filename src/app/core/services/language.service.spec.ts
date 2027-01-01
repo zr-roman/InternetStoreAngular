@@ -33,13 +33,17 @@ describe('LanguageService', () => {
   it('translates all product names and descriptions and restores the originals', () => {
     const service = TestBed.inject(LanguageService);
     expect(service.language()).toBe('en');
-    const translated = PRODUCTS.map(product => service.product(product));
-    expect(translated.map(product => product.name)).toEqual(['Laptop', 'Smartphone', 'Headphones']);
+    const translated = PRODUCTS.map((product) => service.product(product));
+    expect(translated.map((product) => product.name)).toEqual([
+      'Laptop',
+      'Smartphone',
+      'Headphones',
+    ]);
     for (const product of translated) {
       expect(product.description).toMatch(/[a-z]/i);
     }
     service.language.set('ru');
-    expect(PRODUCTS.map(product => service.product(product))).toEqual(PRODUCTS);
+    expect(PRODUCTS.map((product) => service.product(product))).toEqual(PRODUCTS);
   });
 
   it('restores English and falls back to the original text for unknown products', () => {

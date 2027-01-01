@@ -4,7 +4,7 @@
   <p>{{ i18n.product(product()).description }}</p>
 
   <strong>
-    {{ product().price | currency:'USD':'symbol':'1.0-0':i18n.locale() }}
+    {{ product().price | currency: 'USD' : 'symbol' : '1.0-0' : i18n.locale() }}
   </strong>
 
   @if (product().stock > 0) {
@@ -13,11 +13,7 @@
     <p>{{ i18n.text().unavailable }}</p>
   }
 
-  <button
-    type="button"
-    [disabled]="product().stock === 0"
-    (click)="addToCart.emit(product())"
-  >
+  <button type="button" [disabled]="product().stock === 0" (click)="addToCart.emit(product())">
     {{ i18n.text().buy }}
   </button>
 </article>

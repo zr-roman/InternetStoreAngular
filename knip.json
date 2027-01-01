@@ -1,8 +1,4 @@
 {
-  "ignoreBinaries": [
-    "gitleaks"
-  ],
-  "entry": [
-    "src/**/*.spec.ts"
-  ]
+  "ignoreBinaries": ["gitleaks"],
+  "entry": ["src/**/*.spec.ts"]
 }
