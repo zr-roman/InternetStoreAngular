@@ -1,0 +1,45 @@
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test, type Page } from '@playwright/test';
+
+async function checkAccessibility(page: Page) {
+  const results = await new AxeBuilder({ page })
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'])
+    .analyze();
+
+  await test.info().attach('axe-results.json', {
+    body: JSON.stringify(results, null, 2),
+    contentType: 'application/json',
+  });
+
+  const issues = results.violations.map(({ id, help, helpUrl, nodes }) => ({
+    id,
+    help,
+    helpUrl,
+    elements: nodes.map(({ target, failureSummary }) => ({ target, failureSummary })),
+  }));
+  expect(issues, 'axe-core detected accessibility violations').toEqual([]);
+}
+
+test.beforeEach(async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: 'Каталог товаров' })).toBeVisible();
+  await expect(page.locator('html')).toHaveAttribute('lang', /^ru(-|$)/i);
+});
+
+test('catalog and empty cart', async ({ page }) => {
+  await expect(page.getByText('Корзина пуста')).toBeVisible();
+  await checkAccessibility(page);
+});
+
+test('cart with multiple products and quantity controls', async ({ page }) => {
+  for (const name of ['Ноутбук', 'Наушники']) {
+    await page
+      .getByRole('article')
+      .filter({ has: page.getByRole('heading', { name }) })
+      .getByRole('button', { name: 'В корзину' })
+      .click();
+  }
+  await expect(page.getByRole('button', { name: 'Удалить' })).toHaveCount(2);
+  await expect(page.getByRole('button', { name: 'Очистить корзину' })).toBeVisible();
+  await checkAccessibility(page);
+});

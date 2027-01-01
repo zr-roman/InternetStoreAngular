@@ -50,3 +50,4 @@ Thumbs.db
 # Lighthouse CI
 /.lighthouseci/
 /lighthouse-report/
+/accessibility-report/
