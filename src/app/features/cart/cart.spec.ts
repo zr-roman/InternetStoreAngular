@@ -5,7 +5,12 @@ import { CART_CATALOG, CartService } from '../../core/services/cart.service';
 import { Cart } from './cart';
 
 describe('Cart', () => {
-  const product = { id: 1, name: 'Мышь', description: 'USB', price: 400, stock: 2 };
+  const product = {
+    id: 1,
+    text: { en: { name: 'Мышь', description: 'USB' }, ru: { name: 'Мышь', description: 'USB' } },
+    price: 400,
+    stock: 2,
+  };
   let fixture: ComponentFixture<Cart>;
   let cart: CartService;
   let view: HTMLElement;
@@ -16,7 +21,20 @@ describe('Cart', () => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]),
-        { provide: CART_CATALOG, useValue: [product, { ...product, id: 2, name: 'Клавиатура' }] },
+        {
+          provide: CART_CATALOG,
+          useValue: [
+            product,
+            {
+              ...product,
+              id: 2,
+              text: {
+                en: { name: 'Keyboard', description: 'USB' },
+                ru: { name: 'Клавиатура', description: 'USB' },
+              },
+            },
+          ],
+        },
       ],
     });
     TestBed.inject(LanguageService).language.set('ru');
@@ -46,7 +64,7 @@ describe('Cart', () => {
   it('updates quantity, line price, total and stock controls', async () => {
     cart.add(product);
     await fixture.whenStable();
-    expect(view.textContent).toContain(product.name);
+    expect(view.textContent).toContain(product.text.ru.name);
     button('+').click();
     await fixture.whenStable();
     expect(view.querySelector('.quantity span')?.textContent).toBe('2');
@@ -64,11 +82,18 @@ describe('Cart', () => {
 
   it('removes the selected line and clears the remaining cart', async () => {
     cart.add(product);
-    cart.add({ ...product, id: 2, name: 'Клавиатура' });
+    cart.add({
+      ...product,
+      id: 2,
+      text: {
+        en: { name: 'Keyboard', description: 'USB' },
+        ru: { name: 'Клавиатура', description: 'USB' },
+      },
+    });
     await fixture.whenStable();
     button('Удалить').click();
     await fixture.whenStable();
-    expect(view.textContent).not.toContain(product.name);
+    expect(view.textContent).not.toContain(product.text.ru.name);
     expect(view.textContent).toContain('Клавиатура');
     button('Очистить корзину').click();
     await fixture.whenStable();

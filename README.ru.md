@@ -41,7 +41,10 @@ npm start
 
 - [Каталог](src/app/features/catalog/catalog.ts) отображает [локальные данные товаров](src/app/core/data/products.ts). Каждая [карточка](src/app/features/catalog/product-card/product-card.ts) получает товар через `input()` и передаёт событие добавления в корзину через `output()`.
 - [CartService](src/app/core/services/cart.service.ts) хранит позиции корзины в сигнале. [Шапка](src/app/layout/header/header.ts) и [корзина](src/app/features/cart/cart.ts) читают количество и сумму из вычисляемых сигналов. При изменениях `effect()` сохраняет корзину в браузере.
-- [LanguageService](src/app/core/services/language.service.ts) отвечает за тексты интерфейса, английские переводы товаров и форматирование цен. При добавлении товара укажи одинаковый ID в каталоге и английском переводе.
+- [LanguageService](src/app/core/services/language.service.ts) хранит выбранный язык и вычисляет текущий словарь и локаль. [UI-словари](src/app/core/i18n/messages.ts) проверяются TypeScript по ключам английского языка.
+- Названия и описания хранятся в `text.en` и `text.ru` [каждого товара](src/app/core/data/products.ts). Для нового товара укажи оба перевода и уникальный ID. Тип `Product` требует оба языка.
+- [PageTitleStrategy](src/app/core/services/page-title.strategy.ts) использует поле `title` маршрута, обновляет заголовок вкладки и `html.lang` при навигации и переключении языка. Сохранённый язык применяется перед запуском Angular; исходный HTML содержит английский язык и бренд TechStore.
+- [Константы локализации](src/app/core/i18n/language.ts) задают язык по умолчанию и соответствие языков локалям. Русская локаль регистрируется при настройке приложения и в setup тестов. Пайпы получают текущую локаль явно, чтобы формат цен менялся без перезагрузки.
 
 ## Локальные проверки
 

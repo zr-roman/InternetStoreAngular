@@ -1,9 +1,9 @@
 <article class="product-card">
   <h2>
-    <a [routerLink]="['/product', product().id]">{{ i18n.product(product()).name }}</a>
+    <a [routerLink]="['/product', product().id]">{{ product().text[i18n.language()].name }}</a>
   </h2>
 
-  <p>{{ i18n.product(product()).description }}</p>
+  <p>{{ product().text[i18n.language()].description }}</p>
 
   <strong>
     {{ product().price | currency: 'USD' : 'symbol' : '1.0-0' : i18n.locale() }}

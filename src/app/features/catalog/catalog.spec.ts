@@ -27,7 +27,7 @@ describe('Catalog', () => {
 
   it('displays a card for each product in catalog order', () => {
     const titles = Array.from(catalog.querySelectorAll('h2'), (title) => title.textContent.trim());
-    expect(titles).toEqual(PRODUCTS.map((product) => product.name));
+    expect(titles).toEqual(PRODUCTS.map((product) => product.text.ru.name));
   });
 
   it('forwards the clicked product to the cart', () => {

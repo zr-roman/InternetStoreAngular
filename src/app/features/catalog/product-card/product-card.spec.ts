@@ -6,7 +6,15 @@ import { ProductCard } from './product-card';
 
 describe('ProductCard', () => {
   beforeEach(() => TestBed.configureTestingModule({ providers: [provideRouter([])] }));
-  const product = { id: 1, name: 'Ноутбук', description: '16 ГБ RAM', price: 89990, stock: 2 };
+  const product = {
+    id: 1,
+    text: {
+      en: { name: 'Ноутбук', description: '16 ГБ RAM' },
+      ru: { name: 'Ноутбук', description: '16 ГБ RAM' },
+    },
+    price: 89990,
+    stock: 2,
+  };
   let fixture: ComponentFixture<ProductCard>;
   let card: HTMLElement;
 
@@ -19,8 +27,8 @@ describe('ProductCard', () => {
   });
 
   it('renders product details, price and availability', () => {
-    expect(card.querySelector('h2')?.textContent).toContain(product.name);
-    expect(card.textContent).toContain(product.description);
+    expect(card.querySelector('h2')?.textContent).toContain(product.text.ru.name);
+    expect(card.textContent).toContain(product.text.ru.description);
     expect(card.querySelector('strong')?.textContent?.replace(/\D/g, '')).toBe('89990');
     expect(card.textContent).toContain('В наличии: 2');
   });

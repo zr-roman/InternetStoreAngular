@@ -41,7 +41,10 @@ When deploying the SPA, configure the server to return `index.html` for direct r
 
 - [Catalog](src/app/features/catalog/catalog.ts) renders [local product data](src/app/core/data/products.ts). Each [product card](src/app/features/catalog/product-card/product-card.ts) receives a product through `input()` and emits an `output()` event when the customer adds it.
 - [CartService](src/app/core/services/cart.service.ts) owns the cart signal. The [header](src/app/layout/header/header.ts) and [cart](src/app/features/cart/cart.ts) read computed quantities and totals. An effect saves changes to browser storage.
-- [LanguageService](src/app/core/services/language.service.ts) supplies interface text, English product translations and the formatting locale. When adding a product, use the same ID in the catalog and its English translation.
+- [LanguageService](src/app/core/services/language.service.ts) stores the selected language and derives the active UI dictionary and formatting locale. TypeScript checks [UI dictionaries](src/app/core/i18n/messages.ts) against the English keys.
+- Product names and descriptions live in `text.en` and `text.ru` within [each catalog entry](src/app/core/data/products.ts). Supply both translations and a unique ID when adding a product. The `Product` type requires both languages.
+- [PageTitleStrategy](src/app/core/services/page-title.strategy.ts) uses the route's `title` field and updates the document title and `html.lang` on navigation and language changes. The saved language is applied before Angular bootstrap; the initial HTML uses English and the TechStore brand.
+- [Localization constants](src/app/core/i18n/language.ts) define the default language and language-to-locale mapping. Russian locale data is registered during application configuration and test setup. Pipes receive the active locale explicitly so currency formatting updates without reloading.
 
 ## Local checks
 

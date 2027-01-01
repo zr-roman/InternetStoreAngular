@@ -6,8 +6,25 @@ import { CART_CATALOG, CartService } from './cart.service';
 describe('CartService', () => {
   const key = 'tech-store-cart-v1';
   const legacyKey = 'tech-store-cart';
-  const book: Product = { id: 1, name: 'Книга', description: 'Том 1', price: 350, stock: 2 };
-  const pen: Product = { ...book, id: 2, name: 'Ручка', price: 50, stock: 5 };
+  const book: Product = {
+    id: 1,
+    text: {
+      en: { name: 'Книга', description: 'Том 1' },
+      ru: { name: 'Книга', description: 'Том 1' },
+    },
+    price: 350,
+    stock: 2,
+  };
+  const pen: Product = {
+    ...book,
+    id: 2,
+    text: {
+      en: { name: 'Pen', description: 'Ink' },
+      ru: { name: 'Ручка', description: 'Чернила' },
+    },
+    price: 50,
+    stock: 5,
+  };
 
   function addCopies(cart: CartService, product: Product, count: number) {
     for (let index = 0; index < count; index++) {
@@ -35,7 +52,7 @@ describe('CartService', () => {
     const cart = TestBed.inject(CartService);
     expect(cart.totalQuantity()).toBe(2);
     expect(cart.totalPrice()).toBe(700);
-    expect(cart.items()[0].product.name).toBe(book.name);
+    expect(cart.items()[0].product.text).toEqual(book.text);
     expect(localStorage.getItem(legacyKey)).toBeNull();
   });
 

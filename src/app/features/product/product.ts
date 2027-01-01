@@ -13,8 +13,8 @@ import { LanguageService } from '../../core/services/language.service';
     @if (product) {
       <article>
         <a routerLink="/catalog">{{ i18n.text().backToCatalog }}</a>
-        <h1>{{ i18n.product(product).name }}</h1>
-        <p>{{ i18n.product(product).description }}</p>
+        <h1>{{ product.text[i18n.language()].name }}</h1>
+        <p>{{ product.text[i18n.language()].description }}</p>
         <p>{{ product.price | currency: 'USD' : 'symbol' : '1.0-0' : i18n.locale() }}</p>
         <p>
           {{ stock > 0 ? i18n.text().stock + ': ' + stock : i18n.text().unavailable }}

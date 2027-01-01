@@ -3,12 +3,12 @@
 
   @for (item of cartService.items(); track item.product.id) {
     <article class="cart-item">
-      <strong>{{ i18n.product(item.product).name }}</strong>
+      <strong>{{ item.product.text[i18n.language()].name }}</strong>
 
       <div class="quantity">
         <button
           type="button"
-          aria-label="− {{ i18n.text().decrease }}: {{ i18n.product(item.product).name }}"
+          aria-label="− {{ i18n.text().decrease }}: {{ item.product.text[i18n.language()].name }}"
           (click)="cartService.decrease(item.product.id)"
         >
           −
@@ -19,7 +19,7 @@
         <button
           type="button"
           [disabled]="item.quantity >= item.product.stock"
-          aria-label="+ {{ i18n.text().increase }}: {{ i18n.product(item.product).name }}"
+          aria-label="+ {{ i18n.text().increase }}: {{ item.product.text[i18n.language()].name }}"
           (click)="cartService.add(item.product)"
         >
           +

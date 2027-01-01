@@ -5,18 +5,21 @@ function store(page: Page) {
   const cart = page.locator('app-cart');
   const header = page.getByRole('banner');
   const rows = cart.getByRole('article');
-  const total = cart.getByRole('heading', { level: 3 });
+  const total = cart.getByRole('heading', { level: 2 });
   const clear = cart.getByRole('button', { name: 'Очистить корзину' });
 
   async function buy(name: string) {
-    if (!page.url().endsWith('/catalog'))
+    if (!page.url().endsWith('/catalog')) {
       await header.getByRole('link', { name: 'Каталог товаров' }).click();
+      await expect(page).toHaveURL(/\/catalog$/);
+    }
     await catalog
       .getByRole('article')
       .filter({ hasText: name })
       .getByRole('button', { name: 'В корзину' })
       .click();
     await header.getByRole('link', { name: 'Корзина' }).click();
+    await expect(page).toHaveURL(/\/cart$/);
   }
 
   async function expectEmpty() {
@@ -262,4 +265,18 @@ test('updates product availability after another tab changes the cart', async ({
   await other.getByRole('button', { name: 'Очистить корзину' }).click();
   await expect(page.getByRole('button', { name: 'В корзину' })).toBeEnabled();
   await expect(page.getByText('В корзине: 0 / 5')).toBeVisible();
+});
+test('restores Russian names, document language and page title on a direct product URL', async ({
+  page,
+}) => {
+  await page.goto('/product/2');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'ru');
+  await expect(page).toHaveTitle('Смартфон · TechStore');
+  await expect(page.getByRole('heading', { name: 'Смартфон' })).toBeVisible();
+  await page.getByRole('button', { name: 'English' }).click();
+  await expect(page.getByText('OLED display, 256 GB')).toBeVisible();
+  await expect(page).toHaveTitle('Smartphone · TechStore');
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await expect(page).toHaveTitle('Smartphone · TechStore');
 });
