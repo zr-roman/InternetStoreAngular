@@ -5,6 +5,8 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  schedule:
+    - cron: '23 4 * * 1'
   workflow_dispatch:
 
 permissions:
@@ -12,6 +14,7 @@ permissions:
 
 jobs:
   audit:
+    if: github.event_name != 'schedule'
     name: npm audit
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -23,6 +26,7 @@ jobs:
       - run: npm run security:audit
 
   secrets:
+    if: github.event_name != 'schedule'
     name: Gitleaks
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -39,3 +43,43 @@ jobs:
           tar -xzf gitleaks.tar.gz gitleaks
           echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
       - run: gitleaks git --redact --log-opts=--all .
+
+  codeql:
+    name: CodeQL (JavaScript and TypeScript)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      actions: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@v4
+        with:
+          languages: javascript-typescript
+          build-mode: none
+          queries: security-extended
+
+      - name: Analyze and upload results
+        uses: github/codeql-action/analyze@v4
+
+  dependency-review:
+    if: github.event_name == 'push' || github.event_name == 'pull_request'
+    name: Dependency Review
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/dependency-review-action@v5
+        with:
+          base-ref: ${{ github.event.before }}
+          head-ref: ${{ github.event.after }}
+          fail-on-severity: high
+          fail-on-scopes: runtime, development, unknown
+          license-check: false
