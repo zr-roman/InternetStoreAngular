@@ -9,11 +9,12 @@
     "test": "ng test",
     "lint": "ng lint",
     "lint:fix": "ng lint --fix",
-    "analyze": "npm run lint && ngc -p tsconfig.app.json --noEmit && ngc -p tsconfig.spec.json --noEmit",
+    "analyze": "npm run lint && ngc -p tsconfig.app.json --noEmit && ngc -p tsconfig.spec.json --noEmit && tsc -p tsconfig.e2e.json",
     "security:audit": "npm audit --package-lock-only --include=dev --audit-level=high",
     "security:secrets": "gitleaks git --redact --log-opts=--all .",
     "security": "npm run security:secrets && npm run security:audit",
-    "test:coverage": "ng test --watch=false --coverage"
+    "test:coverage": "ng test --watch=false --coverage",
+    "test:e2e": "playwright test"
   },
   "private": true,
   "packageManager": "npm@11.21.3",
@@ -32,6 +33,8 @@
     "@angular/cli": "^22.3.2",
     "@angular/compiler-cli": "^22.3.0",
     "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^26.6.12",
     "@vitest/coverage-v8": "^5.1.2",
     "angular-eslint": "^22.9.1",
     "eslint": "^10.17.0",
