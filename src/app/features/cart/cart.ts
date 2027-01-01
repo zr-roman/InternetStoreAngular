@@ -1,9 +1,14 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
+import { CurrencyPipe } from '@angular/common';
+import { CartService } from '../../core/services/cart.service';
 
 @Component({
-  imports: [],
   selector: 'app-cart',
-  styleUrl: './cart.scss',
+  imports: [CurrencyPipe],
   templateUrl: './cart.html',
+  styleUrl: './cart.scss'
 })
-export class Cart {}
+
+export class Cart {
+  readonly cartService = inject(CartService);
+}

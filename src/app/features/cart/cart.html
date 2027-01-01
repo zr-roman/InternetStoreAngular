@@ -1,1 +1,56 @@
 <p>cart works!</p>
+<section>
+  <h2>Корзина</h2>
+
+  @for (item of cartService.items(); track item.product.id) {
+    <article class="cart-item">
+      <strong>{{ item.product.name }}</strong>
+
+      <div class="quantity">
+        <button
+          type="button"
+          (click)="cartService.decrease(item.product.id)"
+        >
+          −
+        </button>
+
+        <span>{{ item.quantity }}</span>
+
+        <button
+          type="button"
+          [disabled]="item.quantity >= item.product.stock"
+          (click)="cartService.add(item.product)"
+        >
+          +
+        </button>
+      </div>
+
+      <span>
+        {{
+          item.product.price * item.quantity
+            | currency:'RUB':'symbol':'1.0-0'
+        }}
+      </span>
+
+      <button
+        type="button"
+        (click)="cartService.remove(item.product.id)"
+      >
+        Удалить
+      </button>
+    </article>
+  } @empty {
+    <p>Корзина пуста</p>
+  }
+
+  @if (!cartService.isEmpty()) {
+    <h3>
+      Итого:
+      {{ cartService.totalPrice() | currency:'RUB':'symbol':'1.0-0' }}
+    </h3>
+
+    <button type="button" (click)="cartService.clear()">
+      Очистить корзину
+    </button>
+  }
+</section>

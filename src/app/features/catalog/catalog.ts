@@ -1,7 +1,8 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { ProductCard } from './product-card/product-card';
 import { PRODUCTS } from './products';
 import { Product } from '../../core/models/product';
+import { CartService } from '../../core/services/cart.service';
 
 @Component({
   selector: 'app-catalog',
@@ -11,9 +12,11 @@ import { Product } from '../../core/models/product';
 })
 
 export class Catalog {
+  private readonly cartService = inject(CartService);
+
   readonly products = PRODUCTS;
 
   addToCart(product: Product): void {
-    console.log('Добавление товара', product);
+    this.cartService.add(product);
   }
 }
