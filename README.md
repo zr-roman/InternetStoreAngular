@@ -60,6 +60,7 @@ Run these commands from the repository root. Install Chromium once for the Playw
 | `npm run analyze`            | Run ESLint, SonarJS, Angular and TypeScript checks, then Knip                                                            |
 | `npm run check:architecture` | Detect cycles and [forbidden dependencies](.dependency-cruiser.json)                                                     |
 | `npm run check:duplicates`   | Scan source and tests for duplication with jscpd                                                                         |
+| `npm run lint:tests`         | Lint E2E and unit tests with Playwright and Vitest rules without running tests                                           |
 | `npm run lint`               | Lint Angular code, tests and root TS/JS configuration files                                                              |
 | `npm run format`             | Format source, tests, docs, configuration and workflows with Prettier                                                    |
 | `npm run format:check`       | Check the same files without writing changes, as in CI                                                                   |

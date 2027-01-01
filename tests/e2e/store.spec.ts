@@ -241,6 +241,7 @@ test('validates demo checkout and confirms an order', async ({ page }) => {
   await page.getByRole('link', { name: 'Вернуться в каталог' }).click();
   await expect(page).toHaveURL(/\/catalog$/);
 });
+
 test('browser back returns from the cart to the catalog with cart contents intact', async ({
   page,
 }) => {
@@ -266,6 +267,7 @@ test('updates product availability after another tab changes the cart', async ({
   await expect(page.getByRole('button', { name: 'В корзину' })).toBeEnabled();
   await expect(page.getByText('В корзине: 0 / 5')).toBeVisible();
 });
+
 test('restores Russian names, document language and page title on a direct product URL', async ({
   page,
 }) => {

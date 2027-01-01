@@ -23,7 +23,8 @@
     "check:architecture": "depcruise --config .dependency-cruiser.json src",
     "check:duplicates": "jscpd src tests --min-lines 5 --min-tokens 50 --threshold 3",
     "security:licenses": "license-checker --summary --no-color --excludePrivatePackages --failOn \"UNKNOWN;UNLICENSED\"",
-    "test:mutation": "stryker run"
+    "test:mutation": "stryker run",
+    "lint:tests": "eslint \"src/**/*.spec.ts\" \"tests/**/*.ts\" --max-warnings=0"
   },
   "private": true,
   "packageManager": "npm@11.21.3",
@@ -50,10 +51,12 @@
     "@stryker-mutator/vitest-runner": "^10.3.0",
     "@types/node": "^26.6.12",
     "@vitest/coverage-v8": "^5.1.2",
+    "@vitest/eslint-plugin": "^1.6.30",
     "angular-eslint": "^22.9.1",
     "dependency-cruiser": "^18.9.1",
     "eslint": "^10.17.0",
     "eslint-config-prettier": "^10.3.0",
+    "eslint-plugin-playwright": "^2.12.3",
     "eslint-plugin-sonarjs": "^4.2.3",
     "jscpd": "^5.5.0",
     "jsdom": "^31.0.0",

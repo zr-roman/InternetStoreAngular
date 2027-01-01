@@ -55,6 +55,7 @@ test('English storefront with a populated cart', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Clear cart' })).toBeVisible();
   await checkAccessibility(page);
 });
+
 test('checkout form accessibility', async ({ page }) => {
   await page.getByRole('button', { name: 'В корзину' }).first().click();
   await page.getByRole('link', { name: 'Корзина' }).click();
