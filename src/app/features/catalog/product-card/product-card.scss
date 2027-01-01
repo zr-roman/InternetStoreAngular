@@ -1,0 +1,18 @@
+.product-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+
+  padding: 24px;
+  border: 1px solid #e5e7eb;
+  border-radius: 16px;
+  background: white;
+
+  strong {
+    font-size: 24px;
+  }
+
+  button {
+    margin-top: auto;
+  }
+}

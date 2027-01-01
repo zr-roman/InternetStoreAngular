@@ -1,1 +1,14 @@
-<p>catalog works!</p>
+<section>
+  <h1>Каталог товаров</h1>
+
+  <div class="products">
+    @for (product of products; track product.id) {
+      <app-product-card
+        [product]="product"
+        (addToCart)="addToCart($event)"
+      />
+    } @empty {
+      <p>Товаров пока нет</p>
+    }
+  </div>
+</section>
