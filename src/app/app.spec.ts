@@ -1,7 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { App } from './app';
 import { appConfig } from './app.config';
-import { PRODUCTS } from './features/catalog/products';
 
 describe('App', () => {
   beforeEach(() => {
@@ -17,19 +16,19 @@ describe('App', () => {
     const fixture = TestBed.createComponent(App);
     const page: HTMLElement = fixture.nativeElement;
     await fixture.whenStable();
-    expect(page.querySelector('h1')?.textContent).toContain('Каталог товаров');
+    expect(page.querySelector('h1')?.textContent).toContain('Product catalog');
     const buy = page.querySelector<HTMLButtonElement>('app-product-card button')!;
     buy.click();
     buy.click();
     await fixture.whenStable();
-    expect(page.querySelector('header')?.textContent).toContain('Корзина (2)');
+    expect(page.querySelector('header')?.textContent).toContain('Cart (2)');
     expect(page.querySelectorAll('app-cart article')).toHaveLength(1);
-    expect(page.querySelector('app-cart strong')?.textContent).toContain(PRODUCTS[0].name);
+    expect(page.querySelector('app-cart strong')?.textContent).toContain('Laptop');
     const total = page.querySelector('app-cart h3')!.textContent.replace(/\s/g, '');
-    expect(total).toBe('Итого:' + PRODUCTS[0].price * 2 + '₽');
+    expect(total).toBe('Total:$1,798');
     page.querySelector<HTMLButtonElement>('app-cart section > button')!.click();
     await fixture.whenStable();
-    expect(page.querySelector('header')?.textContent).toContain('Корзина (0)');
-    expect(page.querySelector('app-cart')?.textContent).toContain('Корзина пуста');
+    expect(page.querySelector('header')?.textContent).toContain('Cart (0)');
+    expect(page.querySelector('app-cart')?.textContent).toContain('Your cart is empty');
   });
 });

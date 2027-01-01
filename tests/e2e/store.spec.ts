@@ -29,6 +29,8 @@ function store(page: Page) {
 
 test.beforeEach(async ({ page }) => {
   await page.goto('/');
+  await expect(page.getByRole('heading', { name: 'Product catalog' })).toBeVisible();
+  await page.getByRole('button', { name: 'Русский' }).click();
   await expect(page.getByRole('heading', { name: 'Каталог товаров' })).toBeVisible();
 });
 
@@ -37,9 +39,9 @@ test('shows the catalog with prices, stock and an empty cart', async ({ page }) 
   const cards = catalog.getByRole('article');
   await expect(cards).toHaveCount(3);
   for (const product of [
-    { name: 'Ноутбук', price: '89 990 ₽', stock: 10 },
-    { name: 'Смартфон', price: '59 990 ₽', stock: 5 },
-    { name: 'Наушники', price: '9 990 ₽', stock: 15 },
+    { name: 'Ноутбук', price: '899 $', stock: 10 },
+    { name: 'Смартфон', price: '599 $', stock: 5 },
+    { name: 'Наушники', price: '99 $', stock: 15 },
   ]) {
     const card = cards.filter({ hasText: product.name });
     await expect(card).toContainText(product.price);
@@ -56,14 +58,14 @@ test('merges duplicate products and recalculates totals after removal', async ({
   await buy('Ноутбук');
   await expect(rows).toHaveCount(2);
   await expect(header).toContainText('Корзина (3)');
-  await expect(total).toHaveText('Итого: 189 970 ₽');
+  await expect(total).toHaveText('Итого: 1 897 $');
   const laptop = rows.filter({ hasText: 'Ноутбук' });
-  await expect(laptop).toContainText('179 980 ₽');
+  await expect(laptop).toContainText('1 798 $');
   await laptop.getByRole('button', { name: 'Удалить' }).click();
   await expect(rows).toHaveCount(1);
   await expect(rows).toContainText('Наушники');
   await expect(header).toContainText('Корзина (1)');
-  await expect(total).toHaveText('Итого: 9 990 ₽');
+  await expect(total).toHaveText('Итого: 99 $');
 });
 
 test('updates quantity and removes the final unit with minus', async ({ page }) => {
@@ -71,10 +73,10 @@ test('updates quantity and removes the final unit with minus', async ({ page }) 
   await buy('Наушники');
   await rows.getByRole('button', { name: '+' }).click();
   await expect(header).toContainText('Корзина (2)');
-  await expect(total).toHaveText('Итого: 19 980 ₽');
+  await expect(total).toHaveText('Итого: 198 $');
   const minus = rows.getByRole('button', { name: '−' });
   await minus.click();
-  await expect(total).toHaveText('Итого: 9 990 ₽');
+  await expect(total).toHaveText('Итого: 99 $');
   await minus.click();
   await expectEmpty();
 });
@@ -88,7 +90,7 @@ test('enforces stock limits from both the catalog and the cart', async ({ page }
   await expect(plus).toBeDisabled();
   await buy('Смартфон');
   await expect(header).toContainText('Корзина (5)');
-  await expect(total).toHaveText('Итого: 299 950 ₽');
+  await expect(total).toHaveText('Итого: 2 995 $');
   await rows.getByRole('button', { name: '−' }).click();
   await expect(plus).toBeEnabled();
   await expect(header).toContainText('Корзина (4)');
@@ -103,7 +105,7 @@ test('restores the cart after reload and persists clearing it', async ({ page })
   await page.reload();
   await expect(rows).toHaveCount(2);
   await expect(header).toContainText('Корзина (3)');
-  await expect(total).toHaveText('Итого: 79 970 ₽');
+  await expect(total).toHaveText('Итого: 797 $');
   await clear.click();
   await expectEmpty();
   await page.reload();
@@ -119,4 +121,24 @@ test('recovers from corrupt saved data and accepts new purchases', async ({ page
   await expect(header).toContainText('Корзина (1)');
   await page.reload();
   await expect(header).toContainText('Корзина (1)');
+});
+
+test('switches languages without losing the cart and restores the selection', async ({ page }) => {
+  const cart = page.locator('app-cart');
+  await page.getByRole('button', { name: 'В корзину' }).first().click();
+  await page.getByRole('button', { name: 'English' }).click();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await expect(page.getByRole('heading', { name: 'Product catalog' })).toBeVisible();
+  await expect(page.getByText('16 GB RAM, 512 GB SSD')).toBeVisible();
+  await expect(cart).toContainText('Laptop');
+  await expect(cart).toContainText('$899');
+  await page.reload();
+  await expect(page.getByRole('banner')).toContainText('Cart (1)');
+  await page.getByRole('button', { name: 'Add to cart' }).first().click();
+  await expect(cart.getByRole('article')).toHaveCount(1);
+  await expect(cart).toContainText('$1,798');
+  await page.getByRole('button', { name: 'Русский' }).click();
+  await expect(cart).toContainText('Ноутбук');
+  await expect(cart).toContainText('1 798 $');
+  await expect(page.getByRole('banner')).toContainText('Корзина (2)');
 });

@@ -1,4 +1,5 @@
 import { computed, Injectable, signal, effect } from '@angular/core';
+import { PRODUCTS } from '../../features/catalog/products';
 import { CartItem } from '../models/cart-item';
 import { Product } from '../models/product';
 
@@ -43,7 +44,7 @@ export class CartService {
       return [];
     }
 
-    return items.filter(item =>
+    const valid: CartItem[] = items.filter(item =>
       item?.product &&
       Number.isInteger(item.product.id) &&
       typeof item.product.name === 'string' &&
@@ -54,6 +55,12 @@ export class CartService {
       item.quantity > 0 &&
       item.quantity <= item.product.stock
     );
+
+    // Refresh saved prices, including carts created before the switch to USD.
+    return valid.map(item => {
+      const current = PRODUCTS.find(product => product.id === item.product.id && product.name === item.product.name);
+      return current ? { product: current, quantity: item.quantity } : item;
+    });
   } catch {
     return [];
   }

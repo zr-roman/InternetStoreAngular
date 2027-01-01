@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { LanguageService } from '../../core/services/language.service';
 import { vi } from 'vitest';
 import { CartService } from '../../core/services/cart.service';
 import { Catalog } from './catalog';
@@ -11,6 +12,7 @@ describe('Catalog', () => {
   beforeEach(() => {
     add.mockClear();
     TestBed.configureTestingModule({ providers: [{ provide: CartService, useValue: { add } }] });
+    TestBed.inject(LanguageService).language.set('ru');
     const fixture = TestBed.createComponent(Catalog);
     fixture.detectChanges();
     catalog = fixture.nativeElement;

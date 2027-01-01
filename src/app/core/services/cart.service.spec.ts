@@ -23,6 +23,14 @@ describe('CartService', () => {
     localStorage.removeItem(key);
   });
 
+  it('refreshes ruble prices from the USD catalog when restoring an older cart', () => {
+    const product = { ...book, name: 'Ноутбук', price: 89990 };
+    localStorage.setItem(key, JSON.stringify([{ product, quantity: 2 }]));
+    const cart = TestBed.inject(CartService);
+    expect(cart.totalQuantity()).toBe(2);
+    expect(cart.totalPrice()).toBe(1798);
+  });
+
   it('starts empty and updates computed totals for different products', () => {
     const cart = TestBed.inject(CartService);
     expect(cart.isEmpty()).toBe(true);

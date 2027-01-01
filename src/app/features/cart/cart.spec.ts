@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { LanguageService } from '../../core/services/language.service';
 import { CartService } from '../../core/services/cart.service';
 import { Cart } from './cart';
 
@@ -10,6 +11,7 @@ describe('Cart', () => {
 
   beforeEach(() => {
     localStorage.removeItem('tech-store-cart');
+    TestBed.inject(LanguageService).language.set('ru');
     fixture = TestBed.createComponent(Cart);
     cart = TestBed.inject(CartService);
     view = fixture.nativeElement;

@@ -1,7 +1,24 @@
 <header>
   <strong>TechStore</strong>
-
-  <span>
-    🛒 Корзина ({{ cartService.totalQuantity() }})
-  </span>
+  <div role="group" [attr.aria-label]="i18n.text().language">
+    <button
+      type="button"
+      lang="ru"
+      aria-label="RU — Русский"
+      [attr.aria-pressed]="i18n.language() === 'ru'"
+      (click)="i18n.language.set('ru')"
+    >
+      RU
+    </button>
+    <button
+      type="button"
+      lang="en"
+      aria-label="EN — English"
+      [attr.aria-pressed]="i18n.language() === 'en'"
+      (click)="i18n.language.set('en')"
+    >
+      EN
+    </button>
+  </div>
+  <span aria-live="polite">🛒 {{ i18n.text().cart }} ({{ cartService.totalQuantity() }})</span>
 </header>

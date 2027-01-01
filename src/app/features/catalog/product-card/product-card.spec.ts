@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { LanguageService } from '../../../core/services/language.service';
 import { vi } from 'vitest';
 import { ProductCard } from './product-card';
 
@@ -8,6 +9,7 @@ describe('ProductCard', () => {
   let card: HTMLElement;
 
   beforeEach(() => {
+    TestBed.inject(LanguageService).language.set('ru');
     fixture = TestBed.createComponent(ProductCard);
     fixture.componentRef.setInput('product', product);
     fixture.detectChanges();

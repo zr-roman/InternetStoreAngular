@@ -1,16 +1,16 @@
 <article class="product-card">
-  <h2>{{ product().name }}</h2>
+  <h2>{{ i18n.product(product()).name }}</h2>
 
-  <p>{{ product().description }}</p>
+  <p>{{ i18n.product(product()).description }}</p>
 
   <strong>
-    {{ product().price | currency:'RUB':'symbol':'1.0-0' }}
+    {{ product().price | currency:'USD':'symbol':'1.0-0':i18n.locale() }}
   </strong>
 
   @if (product().stock > 0) {
-    <p>В наличии: {{ product().stock }}</p>
+    <p>{{ i18n.text().stock }}: {{ product().stock }}</p>
   } @else {
-    <p>Нет в наличии</p>
+    <p>{{ i18n.text().unavailable }}</p>
   }
 
   <button
@@ -18,6 +18,6 @@
     [disabled]="product().stock === 0"
     (click)="addToCart.emit(product())"
   >
-    В корзину
+    {{ i18n.text().buy }}
   </button>
 </article>

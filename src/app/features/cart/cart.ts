@@ -1,3 +1,4 @@
+import { LanguageService } from '../../core/services/language.service';
 import { Component, inject } from '@angular/core';
 import { CurrencyPipe } from '@angular/common';
 import { CartService } from '../../core/services/cart.service';
@@ -6,9 +7,9 @@ import { CartService } from '../../core/services/cart.service';
   selector: 'app-cart',
   imports: [CurrencyPipe],
   templateUrl: './cart.html',
-  styleUrl: './cart.scss'
+  styleUrl: './cart.scss',
 })
-
 export class Cart {
+  readonly i18n = inject(LanguageService);
   readonly cartService = inject(CartService);
 }

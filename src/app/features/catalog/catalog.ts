@@ -1,3 +1,4 @@
+import { LanguageService } from '../../core/services/language.service';
 import { Component, inject } from '@angular/core';
 import { ProductCard } from './product-card/product-card';
 import { PRODUCTS } from './products';
@@ -8,10 +9,10 @@ import { CartService } from '../../core/services/cart.service';
   selector: 'app-catalog',
   imports: [ProductCard],
   templateUrl: './catalog.html',
-  styleUrl: './catalog.scss'
+  styleUrl: './catalog.scss',
 })
-
 export class Catalog {
+  readonly i18n = inject(LanguageService);
   private readonly cartService = inject(CartService);
 
   readonly products = PRODUCTS;

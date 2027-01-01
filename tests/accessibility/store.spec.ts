@@ -22,6 +22,7 @@ async function checkAccessibility(page: Page) {
 
 test.beforeEach(async ({ page }) => {
   await page.goto('/');
+  await page.getByRole('button', { name: 'Русский' }).click();
   await expect(page.getByRole('heading', { name: 'Каталог товаров' })).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('lang', /^ru(-|$)/i);
 });
@@ -41,5 +42,13 @@ test('cart with multiple products and quantity controls', async ({ page }) => {
   }
   await expect(page.getByRole('button', { name: 'Удалить' })).toHaveCount(2);
   await expect(page.getByRole('button', { name: 'Очистить корзину' })).toBeVisible();
+  await checkAccessibility(page);
+});
+
+test('English storefront with a populated cart', async ({ page }) => {
+  await page.getByRole('button', { name: 'English' }).click();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await page.getByRole('button', { name: 'Add to cart' }).first().click();
+  await expect(page.getByRole('button', { name: 'Clear cart' })).toBeVisible();
   await checkAccessibility(page);
 });

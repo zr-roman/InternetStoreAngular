@@ -1,12 +1,13 @@
+import { LanguageService } from '../../core/services/language.service';
 import { Component, inject } from '@angular/core';
 import { CartService } from '../../core/services/cart.service';
 
 @Component({
   selector: 'app-header',
   templateUrl: './header.html',
-  styleUrl: './header.scss'
+  styleUrl: './header.scss',
 })
-
 export class Header {
+  readonly i18n = inject(LanguageService);
   readonly cartService = inject(CartService);
 }

@@ -1,5 +1,5 @@
 <section>
-  <h1>Каталог товаров</h1>
+  <h1>{{ i18n.text().catalog }}</h1>
 
   <div class="products">
     @for (product of products; track product.id) {
@@ -8,7 +8,7 @@
         (addToCart)="addToCart($event)"
       />
     } @empty {
-      <p>Товаров пока нет</p>
+      <p>{{ i18n.text().emptyCatalog }}</p>
     }
   </div>
 </section>
