@@ -6,6 +6,7 @@ import { vi } from 'vitest';
 import { CartService } from '../../core/services/cart.service';
 import { Catalog } from './catalog';
 import { PRODUCTS } from '../../core/data/products';
+import { clearStoreStorage } from '../../core/testing/storage';
 
 describe('Catalog', () => {
   const add = vi.fn();
@@ -13,6 +14,8 @@ describe('Catalog', () => {
   let fixture: ComponentFixture<Catalog>;
   const quantitiesById = signal<ReadonlyMap<number, number>>(new Map());
 
+  beforeEach(() => clearStoreStorage());
+  afterEach(() => clearStoreStorage());
   beforeEach(() => {
     add.mockClear();
     quantitiesById.set(new Map());
@@ -31,7 +34,13 @@ describe('Catalog', () => {
   });
 
   it('forwards the clicked product to the cart', () => {
-    catalog.querySelectorAll('button')[1].click();
+    const card = Array.from(catalog.querySelectorAll('article')).find(
+      (article) => article.querySelector('h2')?.textContent?.trim() === PRODUCTS[1].text.ru.name,
+    );
+    expect(card).toBeDefined();
+    const button = card?.querySelector('button');
+    expect(button?.textContent?.trim()).toBe('В корзину');
+    button?.click();
     expect(add).toHaveBeenCalledExactlyOnceWith(PRODUCTS[1]);
   });
   it('passes current cart quantities to the product cards', () => {

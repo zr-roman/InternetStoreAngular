@@ -3,6 +3,7 @@ import { PRODUCTS } from '../data/products';
 import { CartItem } from '../models/cart-item';
 import { availableStock } from '../models/product-stock';
 import { Product } from '../models/product';
+import { CART_STORAGE_KEY, LEGACY_CART_STORAGE_KEY } from '../storage-keys';
 
 export const CART_CATALOG = new InjectionToken<readonly Product[]>('Cart catalog', {
   providedIn: 'root',
@@ -13,9 +14,6 @@ interface StoredCartItem {
   productId: number;
   quantity: number;
 }
-
-const STORAGE_KEY = 'tech-store-cart-v1';
-const LEGACY_KEY = 'tech-store-cart';
 
 @Injectable({ providedIn: 'root' })
 export class CartService {
@@ -49,10 +47,10 @@ export class CartService {
         try {
           if (
             event.storageArea !== window.localStorage ||
-            (event.key !== STORAGE_KEY && event.key !== null)
+            (event.key !== CART_STORAGE_KEY && event.key !== null)
           )
             return;
-          const value = window.localStorage.getItem(STORAGE_KEY);
+          const value = window.localStorage.getItem(CART_STORAGE_KEY);
           this.cartItems.set(value === null ? [] : this.parseCart(value, false));
         } catch {
           console.warn('Could not read cart from storage');
@@ -99,15 +97,15 @@ export class CartService {
 
   private loadCart(): StoredCartItem[] {
     try {
-      const saved = localStorage.getItem(STORAGE_KEY);
+      const saved = localStorage.getItem(CART_STORAGE_KEY);
       if (saved !== null) return this.parseCart(saved, false);
-      const legacy = localStorage.getItem(LEGACY_KEY);
+      const legacy = localStorage.getItem(LEGACY_CART_STORAGE_KEY);
       if (legacy === null) return [];
       const items = this.parseCart(legacy, true);
       // Retain the old data if writing the new format fails.
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
-        localStorage.removeItem(LEGACY_KEY);
+        localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(items));
+        localStorage.removeItem(LEGACY_CART_STORAGE_KEY);
       } catch {
         console.warn('Could not migrate cart in storage');
       }
@@ -120,7 +118,7 @@ export class CartService {
   private update(items: StoredCartItem[]): void {
     this.cartItems.set(items);
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+      localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(items));
     } catch {
       console.warn('Could not save cart to storage');
     }

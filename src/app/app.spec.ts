@@ -5,13 +5,14 @@ import { App } from './app';
 import { appConfig } from './app.config';
 import { CartService } from './core/services/cart.service';
 import { LanguageService } from './core/services/language.service';
+import { clearStoreStorage } from './core/testing/storage';
 
 describe('App routing', () => {
   beforeEach(() => {
-    localStorage.clear();
+    clearStoreStorage();
     TestBed.configureTestingModule({ providers: appConfig.providers });
   });
-  afterEach(() => localStorage.clear());
+  afterEach(() => clearStoreStorage());
 
   it('navigates catalog, product and cart and updates titles in both languages', async () => {
     const fixture = TestBed.createComponent(App);

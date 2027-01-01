@@ -26,7 +26,7 @@ export default defineConfig(
     extends: [js.configs.recommended, sonarjs.configs.recommended],
   },
   {
-    files: ['tests/e2e/**/*.ts', 'tests/accessibility/**/*.ts'],
+    files: ['tests/e2e/**/*.ts', 'tests/accessibility/**/*.ts', 'tests/production/**/*.ts'],
     extends: [playwright.configs['flat/recommended']],
     rules: {
       'playwright/expect-expect': 'error',

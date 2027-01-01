@@ -3,6 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { LanguageService } from '../../core/services/language.service';
 import { CART_CATALOG, CartService } from '../../core/services/cart.service';
 import { Cart } from './cart';
+import { clearStoreStorage } from '../../core/testing/storage';
 
 describe('Cart', () => {
   const product = {
@@ -16,8 +17,7 @@ describe('Cart', () => {
   let view: HTMLElement;
 
   beforeEach(() => {
-    localStorage.removeItem('tech-store-cart');
-    localStorage.removeItem('tech-store-cart-v1');
+    clearStoreStorage();
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]),
@@ -45,8 +45,7 @@ describe('Cart', () => {
   });
 
   afterEach(() => {
-    localStorage.removeItem('tech-store-cart');
-    localStorage.removeItem('tech-store-cart-v1');
+    clearStoreStorage();
   });
 
   function button(label: string) {

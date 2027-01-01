@@ -26,7 +26,7 @@ npm start
 
 Открой [localhost:4200](http://localhost:4200/). Если порт занят, выполни `npm start -- --port 4201` и открой [localhost:4201](http://localhost:4201/).
 
-**Пример покупки.** Добавь два ноутбука и одни наушники. undefined — две позиции на сумму **$1,897**. Переключись на русский и обнови страницу. Количество товаров, сумма и выбранный язык должны сохраниться.
+**Пример покупки.** Добавь два ноутбука и одни наушники. В корзине будут две позиции на сумму **$1,897**. Переключись на русский и обнови страницу. Количество товаров, сумма и выбранный язык должны сохраниться.
 
 ## Страницы магазина
 
@@ -40,7 +40,7 @@ npm start
 ## Как устроен магазин
 
 - [Каталог](src/app/features/catalog/catalog.ts) отображает [локальные данные товаров](src/app/core/data/products.ts). Каждая [карточка](src/app/features/catalog/product-card/product-card.ts) получает товар через `input()` и передаёт событие добавления в корзину через `output()`.
-- [CartService](src/app/core/services/cart.service.ts) хранит позиции корзины в сигнале. [Шапка](src/app/layout/header/header.ts) и [корзина](src/app/features/cart/cart.ts) читают количество и сумму из вычисляемых сигналов. При изменениях `effect()` сохраняет корзину в браузере.
+- [CartService](src/app/core/services/cart.service.ts) хранит позиции корзины в сигнале. [Шапка](src/app/layout/header/header.ts) и [корзина](src/app/features/cart/cart.ts) читают количество и сумму из вычисляемых сигналов. При изменениях сервис сохраняет корзину в браузере.
 - [LanguageService](src/app/core/services/language.service.ts) хранит выбранный язык и вычисляет текущий словарь и локаль. [UI-словари](src/app/core/i18n/messages.ts) проверяются TypeScript по ключам английского языка.
 - Названия и описания хранятся в `text.en` и `text.ru` [каждого товара](src/app/core/data/products.ts). Для нового товара укажи оба перевода и уникальный ID. Тип `Product` требует оба языка.
 - [PageTitleStrategy](src/app/core/services/page-title.strategy.ts) использует поле `title` маршрута, обновляет заголовок вкладки и `html.lang` при навигации и переключении языка. Сохранённый язык применяется перед запуском Angular; исходный HTML содержит английский язык и бренд TechStore.
@@ -48,7 +48,7 @@ npm start
 
 ## Локальные проверки
 
-Выполняй команды из корня репозитория. Перед первым запуском Playwright установи Chromium командой `npx playwright install --only-shell chromium`. В Linux для CI добавь флаг `--with-deps`. Проверки E2E и доступности запускают Angular на одном порту `4317`, поэтому выполняй их по очереди.
+Выполняй команды из корня репозитория. Перед первым запуском Playwright установи Chromium командой `npx playwright install --only-shell chromium`. В Linux для CI добавь флаг `--with-deps`. E2E и проверка доступности используют сервер разработки на порту `4317`. Production smoke обслуживает готовую сборку на порту `4318`; сначала выполни `npm run build`.
 
 | Команда                      | Назначение                                                                                                                          |
 | ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
@@ -56,6 +56,7 @@ npm start
 | `npm run test:coverage`      | Однократный запуск Vitest с проверкой порогов покрытия V8                                                                           |
 | `npm run test:mutation`      | Мутационное тестирование [сервисов](stryker.config.json) через Stryker                                                              |
 | `npm run test:e2e`           | [Сценарии магазина](tests/e2e/store.spec.ts) в настольном и мобильном профилях Chromium                                             |
+| `npm run test:smoke`         | Проверка прямого маршрута и сохранения корзины в [production-сборке](tests/production/smoke.spec.ts)                                |
 | `npm run test:accessibility` | Проверка [состояний магазина](tests/accessibility/store.spec.ts) через axe-core                                                     |
 | `npm run analyze`            | ESLint, SonarJS, проверки Angular и TypeScript, поиск неиспользуемого кода через Knip                                               |
 | `npm run check:architecture` | Поиск циклов и [запрещённых зависимостей](.dependency-cruiser.json)                                                                 |
@@ -72,14 +73,14 @@ npm start
 
 [GitHub Actions](https://github.com/zr-roman/InternetStoreAngular/actions) запускает проверки при push в `main` и при создании или обновлении Pull Request в эту ветку.
 
-| Рабочий процесс                                          | Проверки и пороги                                                                                        |
-| -------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| [Build](.github/workflows/build.yml)                     | Начальный пакет до 1 МБ, стили отдельного компонента до 8 КБ                                             |
-| [Tests](.github/workflows/tests.yml)                     | E2E, покрытие строк, инструкций и функций ≥ 80%, ветвей ≥ 75%, доля обнаруженных мутаций ≥ 75%           |
-| [Static analysis](.github/workflows/static-analysis.yml) | Prettier, линтинг, типизация, неиспользуемый код, архитектурные правила и дублирование ≤ 3%              |
-| [Security](.github/workflows/security.yml)               | npm audit, проверка лицензий, Gitleaks, CodeQL и Dependency Review. CodeQL также запускается еженедельно |
-| [Accessibility](.github/workflows/accessibility.yml)     | Автоматические проверки axe-core в настольном и мобильном профилях                                       |
-| [Lighthouse](.github/workflows/lighthouse.yml)           | Медиана трёх замеров для каждой метрики. Performance ≥ 90, LCP ≤ 2,5 с, TBT ≤ 200 мс, CLS ≤ 0,1          |
+| Рабочий процесс                                          | Проверки и пороги                                                                                                              |
+| -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| [Build](.github/workflows/build.yml)                     | Начальный пакет до 1 МБ, стили отдельного компонента до 8 КБ                                                                   |
+| [Tests](.github/workflows/tests.yml)                     | E2E, production smoke, покрытие строк, инструкций и функций ≥ 80%, ветвей ≥ 75%. Stryker запускается при push в main и вручную |
+| [Static analysis](.github/workflows/static-analysis.yml) | Prettier, линтинг, типизация, неиспользуемый код, архитектурные правила и дублирование ≤ 3%                                    |
+| [Security](.github/workflows/security.yml)               | npm audit, проверка лицензий, Gitleaks, CodeQL и Dependency Review. CodeQL также запускается еженедельно                       |
+| [Accessibility](.github/workflows/accessibility.yml)     | Автоматические проверки axe-core в настольном и мобильном профилях                                                             |
+| [Lighthouse](.github/workflows/lighthouse.yml)           | Медиана трёх замеров для каждой метрики. Performance ≥ 90, LCP ≤ 2,5 с, TBT ≤ 200 мс, CLS ≤ 0,1                                |
 
 ## Локальные отчёты
 

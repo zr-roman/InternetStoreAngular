@@ -3,14 +3,15 @@ import { provideRouter } from '@angular/router';
 import { Checkout } from './checkout';
 import { CartService } from '../../core/services/cart.service';
 import { PRODUCTS } from '../../core/data/products';
+import { clearStoreStorage } from '../../core/testing/storage';
 
 describe('Checkout', () => {
   beforeEach(() => {
-    localStorage.removeItem('tech-store-cart-v1');
+    clearStoreStorage();
     TestBed.configureTestingModule({ providers: [provideRouter([])] });
     TestBed.inject(CartService).add(PRODUCTS[0]);
   });
-  afterEach(() => localStorage.removeItem('tech-store-cart-v1'));
+  afterEach(() => clearStoreStorage());
 
   it('blocks invalid submissions and requires address only for delivery', () => {
     const fixture = TestBed.createComponent(Checkout);

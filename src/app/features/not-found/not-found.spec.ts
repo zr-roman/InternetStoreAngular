@@ -1,10 +1,11 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { NotFound } from './not-found';
+import { clearStoreStorage } from '../../core/testing/storage';
 
 describe('NotFound', () => {
-  beforeEach(() => localStorage.removeItem('tech-store-preferred-language'));
-  afterEach(() => localStorage.removeItem('tech-store-preferred-language'));
+  beforeEach(() => clearStoreStorage());
+  afterEach(() => clearStoreStorage());
   it('shows a link to the catalog', () => {
     TestBed.configureTestingModule({ providers: [provideRouter([])] });
     const fixture = TestBed.createComponent(NotFound);

@@ -4,8 +4,11 @@ import { TestBed } from '@angular/core/testing';
 import { LanguageService } from '../../core/services/language.service';
 import { CartService } from '../../core/services/cart.service';
 import { Header } from './header';
+import { clearStoreStorage } from '../../core/testing/storage';
 
 describe('Header', () => {
+  beforeEach(() => clearStoreStorage());
+  afterEach(() => clearStoreStorage());
   it('reacts to changes in total quantity', async () => {
     const totalQuantity = signal(0);
     TestBed.configureTestingModule({

@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { CART_STORAGE_KEY, LEGACY_CART_STORAGE_KEY } from '../../src/app/core/storage-keys';
 
 function store(page: Page) {
   const catalog = page.locator('app-catalog');
@@ -112,7 +113,10 @@ test('enforces stock limits from both the catalog and the cart', async ({ page }
   await header.getByRole('link', { name: 'Каталог товаров' }).click();
   await expect(card.getByRole('button', { name: 'В корзину' })).toBeEnabled();
   await card.getByRole('link', { name: 'Смартфон' }).click();
-  await expect(page.getByRole('button', { name: 'В корзину' })).toBeEnabled();
+  await expect(page).toHaveURL(/\/product\/2$/);
+  await expect(
+    page.locator('app-product').getByRole('button', { name: 'В корзину' }),
+  ).toBeEnabled();
 });
 
 test('restores the cart after reload and persists clearing it', async ({ page }) => {
@@ -133,7 +137,7 @@ test('restores the cart after reload and persists clearing it', async ({ page })
 
 test('recovers from corrupt saved data and accepts new purchases', async ({ page }) => {
   const { buy, header, expectEmpty } = store(page);
-  await page.evaluate(() => localStorage.setItem('tech-store-cart-v1', '{'));
+  await page.evaluate((key) => localStorage.setItem(key, '{'), CART_STORAGE_KEY);
   await page.reload();
   await expectEmpty();
   await buy('Ноутбук');
@@ -166,26 +170,32 @@ test('switches languages without losing the cart and restores the selection', as
 });
 
 test('migrates a legacy cart and normalizes obsolete product snapshots', async ({ page }) => {
-  await page.evaluate(() => {
-    localStorage.removeItem('tech-store-cart-v1');
-    localStorage.setItem(
-      'tech-store-cart',
-      JSON.stringify([
-        { product: { id: 1, name: 'Old name', price: 89990, stock: 99 }, quantity: 8 },
-        { product: { id: 1, name: 'Older name', price: 10, stock: 99 }, quantity: 8 },
-        { product: { id: 999, name: 'Removed', price: 1, stock: 1 }, quantity: 1 },
-      ]),
-    );
-  });
+  await page.evaluate(
+    ({ cartKey, legacyKey }) => {
+      localStorage.removeItem(cartKey);
+      localStorage.setItem(
+        legacyKey,
+        JSON.stringify([
+          { product: { id: 1, name: 'Old name', price: 89990, stock: 99 }, quantity: 8 },
+          { product: { id: 1, name: 'Older name', price: 10, stock: 99 }, quantity: 8 },
+          { product: { id: 999, name: 'Removed', price: 1, stock: 1 }, quantity: 1 },
+        ]),
+      );
+    },
+    { cartKey: CART_STORAGE_KEY, legacyKey: LEGACY_CART_STORAGE_KEY },
+  );
   await page.reload();
   await page.getByRole('link', { name: 'Корзина' }).click();
   await expect(page.locator('app-cart article')).toHaveCount(1);
   await expect(page.locator('app-cart article')).toContainText('Ноутбук');
   await expect(page.locator('app-cart h2')).toHaveText('Итого: 8 990 $');
-  const saved = await page.evaluate(() => ({
-    legacy: localStorage.getItem('tech-store-cart'),
-    current: JSON.parse(localStorage.getItem('tech-store-cart-v1')!),
-  }));
+  const saved = await page.evaluate(
+    ({ cartKey, legacyKey }) => ({
+      legacy: localStorage.getItem(legacyKey),
+      current: JSON.parse(localStorage.getItem(cartKey)!),
+    }),
+    { cartKey: CART_STORAGE_KEY, legacyKey: LEGACY_CART_STORAGE_KEY },
+  );
   expect(saved).toEqual({ legacy: null, current: [{ productId: 1, quantity: 10 }] });
 });
 

@@ -2,12 +2,12 @@ import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, provideRouter } from '@angular/router';
 import { ProductPage } from './product';
 import { CartService } from '../../core/services/cart.service';
+import { clearStoreStorage } from '../../core/testing/storage';
 
 describe('ProductPage', () => {
-  beforeEach(() => localStorage.removeItem('tech-store-preferred-language'));
-  afterEach(() => localStorage.removeItem('tech-store-preferred-language'));
+  beforeEach(() => clearStoreStorage());
+  afterEach(() => clearStoreStorage());
   it('shows the selected product and adds it to the cart', () => {
-    localStorage.removeItem('tech-store-cart-v1');
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]),
@@ -27,7 +27,6 @@ describe('ProductPage', () => {
     cart.decrease(1);
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('button').disabled).toBe(false);
-    localStorage.removeItem('tech-store-cart-v1');
   });
 
   it('does not render a product for an unknown identifier', () => {

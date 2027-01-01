@@ -2,10 +2,10 @@ import { TestBed } from '@angular/core/testing';
 import { vi } from 'vitest';
 import { Product } from '../models/product';
 import { CART_CATALOG, CartService } from './cart.service';
+import { CART_STORAGE_KEY, LEGACY_CART_STORAGE_KEY } from '../storage-keys';
+import { clearStoreStorage } from '../testing/storage';
 
 describe('CartService', () => {
-  const key = 'tech-store-cart-v1';
-  const legacyKey = 'tech-store-cart';
   const book: Product = {
     id: 1,
     text: {
@@ -33,8 +33,7 @@ describe('CartService', () => {
   }
 
   beforeEach(() => {
-    localStorage.removeItem(key);
-    localStorage.removeItem(legacyKey);
+    clearStoreStorage();
     TestBed.configureTestingModule({
       providers: [{ provide: CART_CATALOG, useValue: [book, pen] }],
     });
@@ -42,18 +41,32 @@ describe('CartService', () => {
 
   afterEach(() => {
     vi.restoreAllMocks();
-    localStorage.removeItem(key);
-    localStorage.removeItem(legacyKey);
+    clearStoreStorage();
   });
 
   it('refreshes ruble prices from the USD catalog when restoring an older cart', () => {
     const product = { ...book, name: 'Old name', price: 89990 };
-    localStorage.setItem(legacyKey, JSON.stringify([{ product, quantity: 2 }]));
+    localStorage.setItem(LEGACY_CART_STORAGE_KEY, JSON.stringify([{ product, quantity: 2 }]));
     const cart = TestBed.inject(CartService);
     expect(cart.totalQuantity()).toBe(2);
     expect(cart.totalPrice()).toBe(700);
     expect(cart.items()[0].product.text).toEqual(book.text);
-    expect(localStorage.getItem(legacyKey)).toBeNull();
+    expect(localStorage.getItem(LEGACY_CART_STORAGE_KEY)).toBeNull();
+  });
+
+  it('keeps a free product in the cart with a zero total', () => {
+    const free = { ...book, price: 0 };
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [{ provide: CART_CATALOG, useValue: [free] }],
+    });
+    const cart = TestBed.inject(CartService);
+    cart.add(free);
+    expect(cart.items()).toEqual([{ product: free, quantity: 1 }]);
+    expect(cart.totalPrice()).toBe(0);
+    expect(localStorage.getItem(CART_STORAGE_KEY)).toBe(
+      JSON.stringify([{ productId: free.id, quantity: 1 }]),
+    );
   });
 
   it('starts empty and updates computed totals for different products', () => {
@@ -117,7 +130,9 @@ describe('CartService', () => {
     const cart = TestBed.inject(CartService);
     addCopies(cart, book, 2);
     TestBed.tick();
-    expect(JSON.parse(localStorage.getItem(key)!)).toEqual([{ productId: book.id, quantity: 2 }]);
+    expect(JSON.parse(localStorage.getItem(CART_STORAGE_KEY)!)).toEqual([
+      { productId: book.id, quantity: 2 },
+    ]);
 
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({
@@ -127,17 +142,17 @@ describe('CartService', () => {
     expect(restored.totalPrice()).toBe(700);
     restored.clear();
     TestBed.tick();
-    expect(localStorage.getItem(key)).toBe('[]');
+    expect(localStorage.getItem(CART_STORAGE_KEY)).toBe('[]');
   });
 
   it.each(['{', 'null', '{}'])('starts empty for invalid storage value %s', (value) => {
-    localStorage.setItem(key, value);
+    localStorage.setItem(CART_STORAGE_KEY, value);
     expect(TestBed.inject(CartService).items()).toEqual([]);
   });
 
   it('normalizes duplicates, removed products, invalid quantities and reduced stock', () => {
     localStorage.setItem(
-      key,
+      CART_STORAGE_KEY,
       JSON.stringify([
         { productId: book.id, quantity: 1 },
         { productId: book.id, quantity: 9 },
@@ -160,35 +175,43 @@ describe('CartService', () => {
     TestBed.configureTestingModule({
       providers: [{ provide: CART_CATALOG, useValue: [{ ...book, stock: 0 }] }],
     });
-    localStorage.setItem(key, JSON.stringify([{ productId: book.id, quantity: 1 }]));
+    localStorage.setItem(CART_STORAGE_KEY, JSON.stringify([{ productId: book.id, quantity: 1 }]));
     expect(TestBed.inject(CartService).items()).toEqual([]);
   });
 
   it('preserves old data and the in-memory cart when migration cannot be saved', () => {
-    localStorage.setItem(legacyKey, JSON.stringify([{ product: book, quantity: 1 }]));
+    localStorage.setItem(LEGACY_CART_STORAGE_KEY, JSON.stringify([{ product: book, quantity: 1 }]));
     vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
       throw new Error('blocked');
     });
     vi.spyOn(console, 'warn').mockImplementation(() => undefined);
     const cart = TestBed.inject(CartService);
     expect(cart.totalQuantity()).toBe(1);
-    expect(localStorage.getItem(legacyKey)).not.toBeNull();
+    expect(localStorage.getItem(LEGACY_CART_STORAGE_KEY)).not.toBeNull();
   });
 
   it('syncs external changes without writing them back and removes its listener on destroy', () => {
     const cart = TestBed.inject(CartService);
     const data = JSON.stringify([{ productId: book.id, quantity: 1 }]);
-    localStorage.setItem(key, data);
+    localStorage.setItem(CART_STORAGE_KEY, data);
     const write = vi.spyOn(Storage.prototype, 'setItem');
     window.dispatchEvent(
-      new StorageEvent('storage', { key, newValue: data, storageArea: localStorage }),
+      new StorageEvent('storage', {
+        key: CART_STORAGE_KEY,
+        newValue: data,
+        storageArea: localStorage,
+      }),
     );
     expect(cart.totalQuantity()).toBe(1);
     expect(write).not.toHaveBeenCalled();
     TestBed.resetTestingModule();
-    localStorage.setItem(key, '[]');
+    localStorage.setItem(CART_STORAGE_KEY, '[]');
     window.dispatchEvent(
-      new StorageEvent('storage', { key, newValue: '[]', storageArea: localStorage }),
+      new StorageEvent('storage', {
+        key: CART_STORAGE_KEY,
+        newValue: '[]',
+        storageArea: localStorage,
+      }),
     );
     expect(cart.totalQuantity()).toBe(1);
   });
@@ -196,13 +219,21 @@ describe('CartService', () => {
   it('ignores storage events for other keys and other storage areas', () => {
     const cart = TestBed.inject(CartService);
     const data = JSON.stringify([{ productId: book.id, quantity: 1 }]);
-    localStorage.setItem(key, data);
+    localStorage.setItem(CART_STORAGE_KEY, data);
 
     window.dispatchEvent(
-      new StorageEvent('storage', { key: legacyKey, newValue: data, storageArea: localStorage }),
+      new StorageEvent('storage', {
+        key: LEGACY_CART_STORAGE_KEY,
+        newValue: data,
+        storageArea: localStorage,
+      }),
     );
     window.dispatchEvent(
-      new StorageEvent('storage', { key, newValue: data, storageArea: sessionStorage }),
+      new StorageEvent('storage', {
+        key: CART_STORAGE_KEY,
+        newValue: data,
+        storageArea: sessionStorage,
+      }),
     );
 
     expect(cart.isEmpty()).toBe(true);
@@ -226,7 +257,9 @@ describe('CartService', () => {
       throw new Error('Read denied');
     });
 
-    window.dispatchEvent(new StorageEvent('storage', { key, storageArea: localStorage }));
+    window.dispatchEvent(
+      new StorageEvent('storage', { key: CART_STORAGE_KEY, storageArea: localStorage }),
+    );
 
     expect(cart.totalQuantity()).toBe(1);
     expect(warn).toHaveBeenCalledWith('Could not read cart from storage');

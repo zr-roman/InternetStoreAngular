@@ -5,17 +5,19 @@ import { appConfig } from './app.config';
 import { PRODUCTS } from './core/data/products';
 import { CartService } from './core/services/cart.service';
 import { LanguageService } from './core/services/language.service';
+import { LANGUAGE_STORAGE_KEY } from './core/storage-keys';
+import { clearStoreStorage } from './core/testing/storage';
 
 describe('PageTitleStrategy', () => {
   const originalTitle = document.title;
   const originalLang = document.documentElement.lang;
 
   beforeEach(() => {
-    localStorage.clear();
+    clearStoreStorage();
     TestBed.configureTestingModule({ providers: appConfig.providers });
   });
   afterEach(() => {
-    localStorage.clear();
+    clearStoreStorage();
     document.title = originalTitle;
     document.documentElement.lang = originalLang;
   });
@@ -48,7 +50,7 @@ describe('PageTitleStrategy', () => {
   });
 
   it('uses saved Russian before navigation and localizes the empty-cart redirect', async () => {
-    localStorage.setItem('tech-store-preferred-language', 'ru');
+    localStorage.setItem(LANGUAGE_STORAGE_KEY, 'ru');
     TestBed.inject(TitleStrategy);
     TestBed.tick();
     expect(document.documentElement.lang).toBe('ru');

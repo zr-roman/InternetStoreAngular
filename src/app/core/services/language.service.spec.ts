@@ -3,14 +3,14 @@ import { vi } from 'vitest';
 import { PRODUCTS } from '../data/products';
 import { MESSAGES } from '../i18n/messages';
 import { LanguageService } from './language.service';
+import { LANGUAGE_STORAGE_KEY } from '../storage-keys';
+import { clearStoreStorage } from '../testing/storage';
 
 describe('LanguageService', () => {
-  const key = 'tech-store-preferred-language';
-
-  beforeEach(() => localStorage.removeItem(key));
+  beforeEach(() => clearStoreStorage());
   afterEach(() => {
     vi.restoreAllMocks();
-    localStorage.removeItem(key);
+    clearStoreStorage();
   });
 
   it('defaults to English and switches locale and all UI labels', () => {
@@ -22,16 +22,16 @@ describe('LanguageService', () => {
     expect(service.locale()).toBe('ru-RU');
     expect(service.text()).toBe(MESSAGES.ru);
     TestBed.tick();
-    expect(localStorage.getItem(key)).toBe('ru');
+    expect(localStorage.getItem(LANGUAGE_STORAGE_KEY)).toBe('ru');
   });
 
   it.each(['en', 'ru'] as const)('restores saved language %s', (language) => {
-    localStorage.setItem(key, language);
+    localStorage.setItem(LANGUAGE_STORAGE_KEY, language);
     expect(TestBed.inject(LanguageService).language()).toBe(language);
   });
 
   it('uses English for unsupported saved preferences', () => {
-    localStorage.setItem(key, 'de');
+    localStorage.setItem(LANGUAGE_STORAGE_KEY, 'de');
     expect(TestBed.inject(LanguageService).language()).toBe('en');
   });
 

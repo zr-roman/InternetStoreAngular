@@ -3,8 +3,11 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { LanguageService } from '../../../core/services/language.service';
 import { vi } from 'vitest';
 import { ProductCard } from './product-card';
+import { clearStoreStorage } from '../../../core/testing/storage';
 
 describe('ProductCard', () => {
+  beforeEach(() => clearStoreStorage());
+  afterEach(() => clearStoreStorage());
   beforeEach(() => TestBed.configureTestingModule({ providers: [provideRouter([])] }));
   const product = {
     id: 1,
