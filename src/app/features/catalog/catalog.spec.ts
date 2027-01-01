@@ -1,21 +1,28 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
+import { vi } from 'vitest';
+import { CartService } from '../../core/services/cart.service';
 import { Catalog } from './catalog';
+import { PRODUCTS } from './products';
 
 describe('Catalog', () => {
-  let component: Catalog;
-  let fixture: ComponentFixture<Catalog>;
+  const add = vi.fn();
+  let catalog: HTMLElement;
 
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      imports: [Catalog],
-    }).compileComponents();
-
-    fixture = TestBed.createComponent(Catalog);
-    component = fixture.componentInstance;
-    await fixture.whenStable();
+  beforeEach(() => {
+    add.mockClear();
+    TestBed.configureTestingModule({ providers: [{ provide: CartService, useValue: { add } }] });
+    const fixture = TestBed.createComponent(Catalog);
+    fixture.detectChanges();
+    catalog = fixture.nativeElement;
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
+  it('displays a card for each product in catalog order', () => {
+    const titles = Array.from(catalog.querySelectorAll('h2'), (title) => title.textContent.trim());
+    expect(titles).toEqual(PRODUCTS.map((product) => product.name));
+  });
+
+  it('forwards the clicked product to the cart', () => {
+    catalog.querySelectorAll('button')[1].click();
+    expect(add).toHaveBeenCalledExactlyOnceWith(PRODUCTS[1]);
   });
 });

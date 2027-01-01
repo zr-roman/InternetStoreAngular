@@ -1,21 +1,20 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { signal } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { CartService } from '../../core/services/cart.service';
 import { Header } from './header';
 
 describe('Header', () => {
-  let component: Header;
-  let fixture: ComponentFixture<Header>;
-
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      imports: [Header],
-    }).compileComponents();
-
-    fixture = TestBed.createComponent(Header);
-    component = fixture.componentInstance;
+  it('reacts to changes in total quantity', async () => {
+    const totalQuantity = signal(0);
+    TestBed.configureTestingModule({
+      providers: [{ provide: CartService, useValue: { totalQuantity } }],
+    });
+    const fixture = TestBed.createComponent(Header);
+    const header: HTMLElement = fixture.nativeElement;
     await fixture.whenStable();
-  });
-
-  it('should create', () => {
-    expect(component).toBeTruthy();
+    expect(header.textContent).toContain('Корзина (0)');
+    totalQuantity.set(3);
+    await fixture.whenStable();
+    expect(header.textContent).toContain('Корзина (3)');
   });
 });

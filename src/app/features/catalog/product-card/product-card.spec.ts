@@ -1,28 +1,42 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { vi } from 'vitest';
 import { ProductCard } from './product-card';
 
 describe('ProductCard', () => {
-  let component: ProductCard;
+  const product = { id: 1, name: 'Ноутбук', description: '16 ГБ RAM', price: 89990, stock: 2 };
   let fixture: ComponentFixture<ProductCard>;
+  let card: HTMLElement;
 
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      imports: [ProductCard],
-    }).compileComponents();
-
+  beforeEach(() => {
     fixture = TestBed.createComponent(ProductCard);
-    fixture.componentRef.setInput('product', {
-      id: 1,
-      name: 'Ноутбук',
-      description: '16 ГБ RAM',
-      price: 89990,
-      stock: 10,
-    });
-    component = fixture.componentInstance;
-    await fixture.whenStable();
+    fixture.componentRef.setInput('product', product);
+    fixture.detectChanges();
+    card = fixture.nativeElement;
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
+  it('renders product details, price and availability', () => {
+    expect(card.querySelector('h2')?.textContent).toContain(product.name);
+    expect(card.textContent).toContain(product.description);
+    expect(card.querySelector('strong')?.textContent?.replace(/\D/g, '')).toBe('89990');
+    expect(card.textContent).toContain('В наличии: 2');
+  });
+
+  it('emits the selected product once per click', () => {
+    const listener = vi.fn();
+    fixture.componentInstance.addToCart.subscribe(listener);
+    card.querySelector('button')!.click();
+    expect(listener).toHaveBeenCalledExactlyOnceWith(product);
+  });
+
+  it('disables purchases when stock drops to zero', () => {
+    const listener = vi.fn();
+    fixture.componentInstance.addToCart.subscribe(listener);
+    fixture.componentRef.setInput('product', { ...product, stock: 0 });
+    fixture.detectChanges();
+    expect(card.textContent).toContain('Нет в наличии');
+    const button = card.querySelector('button')!;
+    expect(button.disabled).toBe(true);
+    button.click();
+    expect(listener).not.toHaveBeenCalled();
   });
 });
