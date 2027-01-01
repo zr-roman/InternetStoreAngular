@@ -1,0 +1,62 @@
+<h1>{{ i18n.text().checkout }}</h1>
+@if (confirmation()) {
+  <p role="status">
+    {{ i18n.text().orderSuccess }} <strong>{{ confirmation() }}</strong>
+  </p>
+  <p>{{ i18n.text().demoOrder }}</p>
+  <a routerLink="/catalog">{{ i18n.text().backToCatalog }}</a>
+} @else {
+  <p>{{ i18n.text().demoOrder }}</p>
+  <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <label
+      >{{ i18n.text().customerName }}
+      <input
+        formControlName="name"
+        autocomplete="name"
+        [attr.aria-invalid]="showError('name')"
+        [attr.aria-describedby]="showError('name') ? 'name-error' : null"
+      />
+    </label>
+    @if (showError('name')) {
+      <span class="error" id="name-error">{{ i18n.text().requiredField }}</span>
+    }
+    <label
+      >{{ i18n.text().email }}
+      <input
+        formControlName="email"
+        type="email"
+        autocomplete="email"
+        [attr.aria-invalid]="showError('email')"
+        [attr.aria-describedby]="showError('email') ? 'email-error' : null"
+      />
+    </label>
+    @if (showError('email')) {
+      <span class="error" id="email-error">{{ i18n.text().invalidEmail }}</span>
+    }
+    <label
+      >{{ i18n.text().deliveryMethod }}
+      <select formControlName="delivery">
+        <option value="delivery">{{ i18n.text().delivery }}</option>
+        <option value="pickup">{{ i18n.text().pickup }}</option>
+      </select>
+    </label>
+    @if (form.controls.delivery.value === 'delivery') {
+      <label
+        >{{ i18n.text().address }}
+        <input
+          formControlName="address"
+          autocomplete="street-address"
+          [attr.aria-invalid]="showError('address')"
+          [attr.aria-describedby]="showError('address') ? 'address-error' : null"
+        />
+      </label>
+      @if (showError('address')) {
+        <span class="error" id="address-error">{{ i18n.text().requiredField }}</span>
+      }
+    }
+    @if (cart.isEmpty()) {
+      <p role="status">{{ i18n.text().emptyCart }}</p>
+    }
+    <button type="submit" [disabled]="cart.isEmpty()">{{ i18n.text().placeOrder }}</button>
+  </form>
+}

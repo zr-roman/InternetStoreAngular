@@ -26,7 +26,16 @@ npm start
 
 Open [localhost:4200](http://localhost:4200/). If that port is busy, run `npm start -- --port 4201` and open [localhost:4201](http://localhost:4201/).
 
-**Try it out.** Add two laptops and one pair of headphones. The header should show three items and the cart should show two rows totalling **$1,897**. Switch to Russian and reload. The quantities, total and selected language should persist.
+**Try it out.** Add two laptops and one pair of headphones. The header should show three items. Open the cart using the header link and check that it shows two rows totalling **$1,897**. Switch to Russian and reload. The quantities, total and selected language should persist.
+
+## Store pages
+
+- `/catalog` lists products. Select a product name to open `/product/:id`.
+- `/cart` shows the basket. The header link displays the item count.
+- `/checkout` provides demo checkout for a non-empty basket. Delivery requires an address, while pickup does not. Successful submission displays a demo order number and clears the basket. No data is sent.
+- Unknown URLs or products display the not-found page.
+
+When deploying the SPA, configure the server to return `index.html` for direct requests to routes such as `/cart`.
 
 ## How the store works
 

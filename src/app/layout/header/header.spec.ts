@@ -1,3 +1,4 @@
+import { provideRouter } from '@angular/router';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { LanguageService } from '../../core/services/language.service';
@@ -8,7 +9,7 @@ describe('Header', () => {
   it('reacts to changes in total quantity', async () => {
     const totalQuantity = signal(0);
     TestBed.configureTestingModule({
-      providers: [{ provide: CartService, useValue: { totalQuantity } }],
+      providers: [provideRouter([]), { provide: CartService, useValue: { totalQuantity } }],
     });
     TestBed.inject(LanguageService).language.set('ru');
     const fixture = TestBed.createComponent(Header);

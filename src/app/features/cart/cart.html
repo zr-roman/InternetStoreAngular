@@ -1,5 +1,5 @@
 <section>
-  <h2>{{ i18n.text().cart }}</h2>
+  <h1>{{ i18n.text().cart }}</h1>
 
   @for (item of cartService.items(); track item.product.id) {
     <article class="cart-item">
@@ -46,6 +46,7 @@
       {{ cartService.totalPrice() | currency: 'USD' : 'symbol' : '1.0-0' : i18n.locale() }}
     </h3>
 
+    <a routerLink="/checkout">{{ i18n.text().checkout }}</a>
     <button type="button" (click)="cartService.clear()">
       {{ i18n.text().clear }}
     </button>

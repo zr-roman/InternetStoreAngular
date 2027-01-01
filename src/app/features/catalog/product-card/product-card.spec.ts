@@ -1,9 +1,11 @@
+import { provideRouter } from '@angular/router';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { LanguageService } from '../../../core/services/language.service';
 import { vi } from 'vitest';
 import { ProductCard } from './product-card';
 
 describe('ProductCard', () => {
+  beforeEach(() => TestBed.configureTestingModule({ providers: [provideRouter([])] }));
   const product = { id: 1, name: 'Ноутбук', description: '16 ГБ RAM', price: 89990, stock: 2 };
   let fixture: ComponentFixture<ProductCard>;
   let card: HTMLElement;

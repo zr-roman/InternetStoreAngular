@@ -1,3 +1,4 @@
+import { provideRouter } from '@angular/router';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { LanguageService } from '../../core/services/language.service';
 import { CART_CATALOG, CartService } from '../../core/services/cart.service';
@@ -14,6 +15,7 @@ describe('Cart', () => {
     localStorage.removeItem('tech-store-cart-v1');
     TestBed.configureTestingModule({
       providers: [
+        provideRouter([]),
         { provide: CART_CATALOG, useValue: [product, { ...product, id: 2, name: 'Клавиатура' }] },
       ],
     });

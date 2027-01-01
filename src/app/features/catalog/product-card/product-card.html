@@ -1,5 +1,7 @@
 <article class="product-card">
-  <h2>{{ i18n.product(product()).name }}</h2>
+  <h2>
+    <a [routerLink]="['/product', product().id]">{{ i18n.product(product()).name }}</a>
+  </h2>
 
   <p>{{ i18n.product(product()).description }}</p>
 

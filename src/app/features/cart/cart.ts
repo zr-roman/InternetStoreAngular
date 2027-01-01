@@ -1,11 +1,12 @@
 import { LanguageService } from '../../core/services/language.service';
 import { Component, inject } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { CurrencyPipe } from '@angular/common';
 import { CartService } from '../../core/services/cart.service';
 
 @Component({
   selector: 'app-cart',
-  imports: [CurrencyPipe],
+  imports: [CurrencyPipe, RouterLink],
   templateUrl: './cart.html',
   styleUrl: './cart.scss',
 })

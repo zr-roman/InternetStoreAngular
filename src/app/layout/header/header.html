@@ -1,5 +1,10 @@
 <header>
-  <strong>TechStore</strong>
+  <strong><a routerLink="/catalog">TechStore</a></strong>
+  <nav [attr.aria-label]="i18n.text().catalog">
+    <a routerLink="/catalog" routerLinkActive="active" ariaCurrentWhenActive="page">{{
+      i18n.text().catalog
+    }}</a>
+  </nav>
   <div role="group" [attr.aria-label]="i18n.text().language">
     <button
       type="button"
@@ -20,5 +25,7 @@
       EN
     </button>
   </div>
-  <span aria-live="polite">🛒 {{ i18n.text().cart }} ({{ cartService.totalQuantity() }})</span>
+  <a routerLink="/cart" routerLinkActive="active" ariaCurrentWhenActive="page" aria-live="polite"
+    >🛒 {{ i18n.text().cart }} ({{ cartService.totalQuantity() }})</a
+  >
 </header>

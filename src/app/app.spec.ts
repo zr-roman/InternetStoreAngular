@@ -1,38 +1,53 @@
 import { TestBed } from '@angular/core/testing';
+import { Router } from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
 import { App } from './app';
 import { appConfig } from './app.config';
+import { CartService } from './core/services/cart.service';
+import { LanguageService } from './core/services/language.service';
 
-describe('App', () => {
+describe('App routing', () => {
   beforeEach(() => {
-    localStorage.removeItem('tech-store-cart');
-    localStorage.removeItem('tech-store-cart-v1');
-    localStorage.removeItem('tech-store-preferred-language');
+    localStorage.clear();
     TestBed.configureTestingModule({ providers: appConfig.providers });
   });
+  afterEach(() => localStorage.clear());
 
-  afterEach(() => {
-    localStorage.removeItem('tech-store-cart');
-    localStorage.removeItem('tech-store-cart-v1');
-    localStorage.removeItem('tech-store-preferred-language');
+  it('navigates catalog, product and cart and updates titles in both languages', async () => {
+    const fixture = TestBed.createComponent(App);
+    const router = TestBed.inject(Router);
+    router.initialNavigation();
+    await router.navigateByUrl('/catalog');
+    await fixture.whenStable();
+    expect(document.title).toBe('Product catalog · TechStore');
+    await router.navigateByUrl('/product/1');
+    await fixture.whenStable();
+    expect(document.title).toBe('Laptop · TechStore');
+    TestBed.inject(LanguageService).language.set('ru');
+    await fixture.whenStable();
+    expect(document.title).toBe('Ноутбук · TechStore');
+    await router.navigateByUrl('/cart');
+    await fixture.whenStable();
+    expect(document.title).toBe('Корзина · TechStore');
   });
 
-  it('keeps the catalog, header and cart in sync through a purchase and removal', async () => {
-    const fixture = TestBed.createComponent(App);
-    const page: HTMLElement = fixture.nativeElement;
-    await fixture.whenStable();
-    expect(page.querySelector('h1')?.textContent).toContain('Product catalog');
-    const buy = page.querySelector<HTMLButtonElement>('app-product-card button')!;
-    buy.click();
-    buy.click();
-    await fixture.whenStable();
-    expect(page.querySelector('header')?.textContent).toContain('Cart (2)');
-    expect(page.querySelectorAll('app-cart article')).toHaveLength(1);
-    expect(page.querySelector('app-cart strong')?.textContent).toContain('Laptop');
-    const total = page.querySelector('app-cart h3')!.textContent.replace(/\s/g, '');
-    expect(total).toBe('Total:$1,798');
-    page.querySelector<HTMLButtonElement>('app-cart section > button')!.click();
-    await fixture.whenStable();
-    expect(page.querySelector('header')?.textContent).toContain('Cart (0)');
-    expect(page.querySelector('app-cart')?.textContent).toContain('Your cart is empty');
+  it('redirects empty checkout and renders not found for unknown products and paths', async () => {
+    const router = TestBed.inject(Router);
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl('/checkout');
+    expect(router.url).toBe('/cart');
+    await harness.navigateByUrl('/product/999');
+    expect(router.url).toBe('/not-found');
+    expect(harness.routeNativeElement?.textContent).toContain('Page not found');
+    await harness.navigateByUrl('/unknown');
+    expect(harness.routeNativeElement?.textContent).toContain('Page not found');
+  });
+
+  it('permits checkout when the cart has products', async () => {
+    const { PRODUCTS } = await import('./core/data/products');
+    TestBed.inject(CartService).add(PRODUCTS[0]);
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl('/checkout');
+    expect(harness.routeNativeElement?.querySelector('form')).toBeTruthy();
   });
 });

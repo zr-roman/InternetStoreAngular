@@ -1,3 +1,4 @@
+import { provideRouter } from '@angular/router';
 import { TestBed } from '@angular/core/testing';
 import { LanguageService } from '../../core/services/language.service';
 import { vi } from 'vitest';
@@ -11,7 +12,9 @@ describe('Catalog', () => {
 
   beforeEach(() => {
     add.mockClear();
-    TestBed.configureTestingModule({ providers: [{ provide: CartService, useValue: { add } }] });
+    TestBed.configureTestingModule({
+      providers: [provideRouter([]), { provide: CartService, useValue: { add } }],
+    });
     TestBed.inject(LanguageService).language.set('ru');
     const fixture = TestBed.createComponent(Catalog);
     fixture.detectChanges();

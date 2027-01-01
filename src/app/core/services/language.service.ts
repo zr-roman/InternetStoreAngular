@@ -23,6 +23,21 @@ const messages = {
     language: 'Язык',
     increase: 'Увеличить количество',
     decrease: 'Уменьшить количество',
+    checkout: 'Оформление заказа',
+    notFound: 'Страница не найдена',
+    notFoundDescription: 'Проверьте адрес или вернитесь в каталог.',
+    backToCatalog: 'Вернуться в каталог',
+    customerName: 'Имя',
+    email: 'Электронная почта',
+    deliveryMethod: 'Способ получения',
+    delivery: 'Доставка',
+    pickup: 'Самовывоз',
+    address: 'Адрес доставки',
+    requiredField: 'Заполните это поле',
+    invalidEmail: 'Введите корректный email',
+    placeOrder: 'Оформить заказ',
+    orderSuccess: 'Заказ оформлен.',
+    demoOrder: 'Демонстрационный заказ. Данные не отправляются и оплата не производится.',
   },
   en: {
     catalog: 'Product catalog',
@@ -38,6 +53,21 @@ const messages = {
     language: 'Language',
     increase: 'Increase quantity',
     decrease: 'Decrease quantity',
+    checkout: 'Checkout',
+    notFound: 'Page not found',
+    notFoundDescription: 'Check the address or return to the catalog.',
+    backToCatalog: 'Back to catalog',
+    customerName: 'Name',
+    email: 'Email',
+    deliveryMethod: 'Delivery method',
+    delivery: 'Delivery',
+    pickup: 'Pickup',
+    address: 'Delivery address',
+    requiredField: 'This field is required',
+    invalidEmail: 'Enter a valid email',
+    placeOrder: 'Place order',
+    orderSuccess: 'Order placed.',
+    demoOrder: 'Demo order. No data is sent and no payment is processed.',
   },
 } satisfies Record<Language, Record<string, string>>;
 
@@ -66,7 +96,6 @@ export class LanguageService {
   constructor() {
     effect(() => {
       this.document.documentElement.lang = this.language();
-      this.document.title = this.text().catalog + ' · TechStore';
       try {
         localStorage.setItem(storageKey, this.language());
       } catch {

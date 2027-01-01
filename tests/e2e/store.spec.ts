@@ -8,15 +8,19 @@ function store(page: Page) {
   const total = cart.getByRole('heading', { level: 3 });
   const clear = cart.getByRole('button', { name: 'Очистить корзину' });
 
-  function buy(name: string) {
-    return catalog
+  async function buy(name: string) {
+    if (!page.url().endsWith('/catalog'))
+      await header.getByRole('link', { name: 'Каталог товаров' }).click();
+    await catalog
       .getByRole('article')
       .filter({ hasText: name })
       .getByRole('button', { name: 'В корзину' })
       .click();
+    await header.getByRole('link', { name: 'Корзина' }).click();
   }
 
   async function expectEmpty() {
+    if (!page.url().endsWith('/cart')) await header.getByRole('link', { name: 'Корзина' }).click();
     await expect(header).toContainText('Корзина (0)');
     await expect(cart.getByText('Корзина пуста')).toBeVisible();
     await expect(rows).toHaveCount(0);
@@ -130,11 +134,14 @@ test('switches languages without losing the cart and restores the selection', as
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   await expect(page.getByRole('heading', { name: 'Product catalog' })).toBeVisible();
   await expect(page.getByText('16 GB RAM, 512 GB SSD')).toBeVisible();
+  await page.getByRole('link', { name: 'Cart' }).click();
   await expect(cart).toContainText('Laptop');
   await expect(cart).toContainText('$899');
   await page.reload();
   await expect(page.getByRole('banner')).toContainText('Cart (1)');
+  await page.getByRole('link', { name: 'Product catalog' }).click();
   await page.getByRole('button', { name: 'Add to cart' }).first().click();
+  await page.getByRole('link', { name: 'Cart' }).click();
   await expect(cart.getByRole('article')).toHaveCount(1);
   await expect(cart).toContainText('$1,798');
   await page.getByRole('button', { name: 'Русский' }).click();
@@ -156,6 +163,7 @@ test('migrates a legacy cart and normalizes obsolete product snapshots', async (
     );
   });
   await page.reload();
+  await page.getByRole('link', { name: 'Корзина' }).click();
   await expect(page.locator('app-cart article')).toHaveCount(1);
   await expect(page.locator('app-cart article')).toContainText('Ноутбук');
   await expect(page.locator('app-cart h3')).toHaveText('Итого: 8 990 $');
@@ -172,7 +180,59 @@ test('synchronizes purchases and clearing across tabs', async ({ page, context }
   await expect(second.getByRole('heading', { name: 'Каталог товаров' })).toBeVisible();
   await page.getByRole('button', { name: 'В корзину' }).first().click();
   await expect(second.getByRole('banner')).toContainText('Корзина (1)');
+  await second.getByRole('link', { name: 'Корзина' }).click();
   await second.getByRole('button', { name: 'Очистить корзину' }).click();
   await expect(page.getByRole('banner')).toContainText('Корзина (0)');
+  await page.getByRole('link', { name: 'Корзина' }).click();
   await expect(page.getByText('Корзина пуста')).toBeVisible();
+});
+
+test('navigates to product details, handles unknown routes and localizes page titles', async ({
+  page,
+}) => {
+  await page.getByRole('link', { name: 'Ноутбук' }).click();
+  await expect(page).toHaveURL(/\/product\/1$/);
+  await expect(page.getByRole('heading', { name: 'Ноутбук' })).toBeVisible();
+  await expect(page).toHaveTitle('Ноутбук · TechStore');
+  await page.getByRole('button', { name: 'English' }).click();
+  await expect(page).toHaveTitle('Laptop · TechStore');
+  await page.reload();
+  await expect(page.getByRole('heading', { name: 'Laptop' })).toBeVisible();
+  await page.goto('/product/999');
+  await expect(page.getByRole('heading', { name: 'Page not found' })).toBeVisible();
+  await page.goto('/unknown');
+  await expect(page.getByRole('heading', { name: 'Page not found' })).toBeVisible();
+  await page.getByRole('link', { name: 'Back to catalog' }).click();
+  await expect(page).toHaveURL(/\/catalog$/);
+});
+
+test('validates demo checkout and confirms an order', async ({ page }) => {
+  await page.goto('/checkout');
+  await expect(page).toHaveURL(/\/cart$/);
+  await page.getByRole('link', { name: 'Каталог товаров' }).click();
+  await page.getByRole('button', { name: 'В корзину' }).first().click();
+  await page.getByRole('link', { name: 'Корзина' }).click();
+  await page.getByRole('link', { name: 'Оформление заказа' }).click();
+  await expect(page).toHaveTitle('Оформление заказа · TechStore');
+  await page.getByRole('button', { name: 'Оформить заказ' }).click();
+  await expect(page.getByText('Заполните это поле')).toHaveCount(2);
+  await page.getByLabel('Имя').fill('Alex');
+  await page.getByLabel('Электронная почта').fill('alex@example.com');
+  await page.getByLabel('Способ получения').selectOption('pickup');
+  await expect(page.getByLabel('Адрес доставки')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Оформить заказ' }).click();
+  await expect(page.getByRole('status')).toContainText('DEMO-');
+  await expect(page.getByRole('banner')).toContainText('Корзина (0)');
+  await page.getByRole('link', { name: 'Вернуться в каталог' }).click();
+  await expect(page).toHaveURL(/\/catalog$/);
+});
+test('browser back returns from the cart to the catalog with cart contents intact', async ({
+  page,
+}) => {
+  await page.getByRole('button', { name: 'В корзину' }).first().click();
+  await page.getByRole('link', { name: 'Корзина' }).click();
+  await expect(page).toHaveURL(/\/cart$/);
+  await page.goBack();
+  await expect(page).toHaveURL(/\/catalog$/);
+  await expect(page.getByRole('banner')).toContainText('Корзина (1)');
 });

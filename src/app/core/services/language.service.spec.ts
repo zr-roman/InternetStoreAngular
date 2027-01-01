@@ -27,7 +27,6 @@ describe('LanguageService', () => {
       expect(label.trim()).not.toBe('');
     }
     TestBed.tick();
-    expect(document.title).toBe('Product catalog · TechStore');
   });
 
   it('translates all product names and descriptions and restores the originals', () => {
@@ -69,6 +68,5 @@ describe('LanguageService', () => {
     service.language.set('ru');
     TestBed.tick();
     expect(document.documentElement.lang).toBe('ru');
-    expect(document.title).toContain('Каталог товаров');
   });
 });

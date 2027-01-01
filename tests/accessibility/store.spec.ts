@@ -28,6 +28,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 test('catalog and empty cart', async ({ page }) => {
+  await page.getByRole('link', { name: 'Корзина' }).click();
   await expect(page.getByText('Корзина пуста')).toBeVisible();
   await checkAccessibility(page);
 });
@@ -40,6 +41,7 @@ test('cart with multiple products and quantity controls', async ({ page }) => {
       .getByRole('button', { name: 'В корзину' })
       .click();
   }
+  await page.getByRole('link', { name: 'Корзина' }).click();
   await expect(page.getByRole('button', { name: 'Удалить' })).toHaveCount(2);
   await expect(page.getByRole('button', { name: 'Очистить корзину' })).toBeVisible();
   await checkAccessibility(page);
@@ -49,6 +51,13 @@ test('English storefront with a populated cart', async ({ page }) => {
   await page.getByRole('button', { name: 'English' }).click();
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   await page.getByRole('button', { name: 'Add to cart' }).first().click();
+  await page.getByRole('link', { name: 'Cart' }).click();
   await expect(page.getByRole('button', { name: 'Clear cart' })).toBeVisible();
+  await checkAccessibility(page);
+});
+test('checkout form accessibility', async ({ page }) => {
+  await page.getByRole('button', { name: 'В корзину' }).first().click();
+  await page.getByRole('link', { name: 'Корзина' }).click();
+  await page.getByRole('link', { name: 'Оформление заказа' }).click();
   await checkAccessibility(page);
 });
