@@ -1,0 +1,23 @@
+<article class="product-card">
+  <h2>{{ product().name }}</h2>
+
+  <p>{{ product().description }}</p>
+
+  <strong>
+    {{ product().price | currency:'RUB':'symbol':'1.0-0' }}
+  </strong>
+
+  @if (product().stock > 0) {
+    <p>В наличии: {{ product().stock }}</p>
+  } @else {
+    <p>Нет в наличии</p>
+  }
+
+  <button
+    type="button"
+    [disabled]="product().stock === 0"
+    (click)="addToCart.emit(product())"
+  >
+    В корзину
+  </button>
+</article>
