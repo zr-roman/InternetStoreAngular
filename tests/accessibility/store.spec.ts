@@ -42,8 +42,16 @@ test('cart with multiple products and quantity controls', async ({ page }) => {
       .click();
   }
   await page.getByRole('link', { name: 'Корзина' }).click();
-  await expect(page.getByRole('button', { name: 'Удалить' })).toHaveCount(2);
+  await expect(page.getByRole('button', { name: 'Удалить: Ноутбук' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Удалить: Наушники' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Увеличить количество: Ноутбук' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Уменьшить количество: Ноутбук' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Корзина (2)' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Очистить корзину' })).toBeVisible();
+  await checkAccessibility(page);
+  await page.getByRole('button', { name: 'Очистить корзину' }).click();
+  await expect(page.getByRole('status')).toHaveText('Корзина очищена.');
+  await expect(page.getByRole('button', { name: 'Отменить' })).toBeVisible();
   await checkAccessibility(page);
 });
 

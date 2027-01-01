@@ -19,6 +19,7 @@ interface StoredCartItem {
 export class CartService {
   private readonly catalog = inject(CART_CATALOG);
   private readonly cartItems = signal<StoredCartItem[]>(this.loadCart());
+  private readonly clearedCart = signal<StoredCartItem[] | null>(null);
 
   readonly items = computed<CartItem[]>(() =>
     this.cartItems().flatMap((item) => {
@@ -40,6 +41,7 @@ export class CartService {
   );
 
   readonly isEmpty = computed(() => this.items().length === 0);
+  readonly canUndoClear = computed(() => this.clearedCart() !== null && this.isEmpty());
 
   constructor() {
     if (typeof window !== 'undefined') {
@@ -52,6 +54,7 @@ export class CartService {
             return;
           const value = window.localStorage.getItem(CART_STORAGE_KEY);
           this.cartItems.set(value === null ? [] : this.parseCart(value, false));
+          this.clearedCart.set(null);
         } catch {
           console.warn('Could not read cart from storage');
         }
@@ -116,6 +119,7 @@ export class CartService {
   }
 
   private update(items: StoredCartItem[]): void {
+    this.clearedCart.set(null);
     this.cartItems.set(items);
     try {
       localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(items));
@@ -159,5 +163,19 @@ export class CartService {
 
   clear(): void {
     if (this.cartItems().length) this.update([]);
+    else this.clearedCart.set(null);
+  }
+
+  clearWithUndo(): void {
+    const snapshot = this.cartItems();
+    if (!snapshot.length) return;
+    this.clear();
+    this.clearedCart.set(snapshot);
+  }
+
+  undoClear(): void {
+    const snapshot = this.clearedCart();
+    if (snapshot === null) return;
+    this.update(this.normalize(snapshot, false));
   }
 }

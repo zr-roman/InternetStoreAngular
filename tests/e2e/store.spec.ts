@@ -69,7 +69,7 @@ test('merges duplicate products and recalculates totals after removal', async ({
   await expect(total).toHaveText('Итого: 1 897 $');
   const laptop = rows.filter({ hasText: 'Ноутбук' });
   await expect(laptop).toContainText('1 798 $');
-  await laptop.getByRole('button', { name: 'Удалить' }).click();
+  await laptop.getByRole('button', { name: 'Удалить: Ноутбук' }).click();
   await expect(rows).toHaveCount(1);
   await expect(rows).toContainText('Наушники');
   await expect(header).toContainText('Корзина (1)');
@@ -79,10 +79,10 @@ test('merges duplicate products and recalculates totals after removal', async ({
 test('updates quantity and removes the final unit with minus', async ({ page }) => {
   const { buy, rows, total, header, expectEmpty } = store(page);
   await buy('Наушники');
-  await rows.getByRole('button', { name: '+' }).click();
+  await rows.getByRole('button', { name: 'Увеличить количество: Наушники' }).click();
   await expect(header).toContainText('Корзина (2)');
   await expect(total).toHaveText('Итого: 198 $');
-  const minus = rows.getByRole('button', { name: '−' });
+  const minus = rows.getByRole('button', { name: 'Уменьшить количество: Наушники' });
   await minus.click();
   await expect(total).toHaveText('Итого: 99 $');
   await minus.click();
@@ -94,7 +94,7 @@ test('enforces stock limits from both the catalog and the cart', async ({ page }
   for (let i = 0; i < 5; i++) {
     await buy('Смартфон');
   }
-  const plus = rows.getByRole('button', { name: '+' });
+  const plus = rows.getByRole('button', { name: 'Увеличить количество: Смартфон' });
   await expect(plus).toBeDisabled();
   await header.getByRole('link', { name: 'Каталог товаров' }).click();
   const card = page.getByRole('article').filter({ hasText: 'Смартфон' });
@@ -107,7 +107,7 @@ test('enforces stock limits from both the catalog and the cart', async ({ page }
   await header.getByRole('link', { name: 'Корзина' }).click();
   await expect(header).toContainText('Корзина (5)');
   await expect(total).toHaveText('Итого: 2 995 $');
-  await rows.getByRole('button', { name: '−' }).click();
+  await rows.getByRole('button', { name: 'Уменьшить количество: Смартфон' }).click();
   await expect(plus).toBeEnabled();
   await expect(header).toContainText('Корзина (4)');
   await header.getByRole('link', { name: 'Каталог товаров' }).click();
@@ -133,6 +133,23 @@ test('restores the cart after reload and persists clearing it', async ({ page })
   await expectEmpty();
   await page.reload();
   await expectEmpty();
+  await expect(page.getByRole('button', { name: 'Отменить' })).toHaveCount(0);
+});
+
+test('undoes bulk clearing and exposes product-specific actions', async ({ page }) => {
+  const { buy, rows, clear, total } = store(page);
+  await buy('Ноутбук');
+  await buy('Наушники');
+  await expect(rows.getByRole('button', { name: 'Удалить: Ноутбук' })).toBeVisible();
+  await expect(rows.getByRole('button', { name: 'Удалить: Наушники' })).toBeVisible();
+  await expect(rows.filter({ hasText: 'Ноутбук' })).toContainText('За штуку: 899 $');
+
+  await clear.click();
+  await expect(page.getByRole('status')).toHaveText('Корзина очищена.');
+  await page.getByRole('button', { name: 'Отменить' }).click();
+  await expect(rows).toHaveCount(2);
+  await expect(total).toHaveText('Итого: 998 $');
+  await expect(page.getByRole('button', { name: 'Отменить' })).toHaveCount(0);
 });
 
 test('recovers from corrupt saved data and accepts new purchases', async ({ page }) => {

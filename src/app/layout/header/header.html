@@ -26,6 +26,8 @@
     </button>
   </div>
   <a routerLink="/cart" routerLinkActive="active" ariaCurrentWhenActive="page" aria-live="polite"
-    >🛒 {{ i18n.text().cart }} ({{ cartService.totalQuantity() }})</a
+    ><span aria-hidden="true">🛒</span> {{ i18n.text().cart }} ({{
+      cartService.totalQuantity()
+    }})</a
   >
 </header>

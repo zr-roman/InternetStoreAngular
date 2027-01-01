@@ -9,7 +9,7 @@
 [![Accessibility](https://github.com/zr-roman/InternetStoreAngular/actions/workflows/accessibility.yml/badge.svg?branch=main)](https://github.com/zr-roman/InternetStoreAngular/actions/workflows/accessibility.yml)
 [![Lighthouse CI](https://github.com/zr-roman/InternetStoreAngular/actions/workflows/lighthouse.yml/badge.svg?branch=main)](https://github.com/zr-roman/InternetStoreAngular/actions/workflows/lighthouse.yml)
 
-TechStore — учебный интернет-магазин на Angular 22 с двумя языками интерфейса. На его примере можно изучить standalone-компоненты, Signals и автоматическое тестирование. Магазин работает в браузере с локальным каталогом из трёх товаров. Можно добавлять товары, менять количество в пределах остатка, удалять отдельные позиции и очищать корзину.
+TechStore — учебный интернет-магазин на Angular 22 с двумя языками интерфейса. На его примере можно изучить standalone-компоненты, Signals и автоматическое тестирование. Магазин работает в браузере с локальным каталогом из трёх товаров. Можно добавлять товары, менять количество в пределах остатка, удалять отдельные позиции и очищать корзину с возможностью отмены. В корзине показаны цена за штуку и сумма позиции.
 
 По умолчанию интерфейс открывается на английском. Переключатель **EN / RU** находится в шапке. Цены на обоих языках указаны в долларах США. Если браузер разрешает доступ к `localStorage`, магазин сохраняет корзину и выбранный язык.
 

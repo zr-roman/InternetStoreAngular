@@ -64,6 +64,9 @@ describe('Cart', () => {
     cart.add(product);
     await fixture.whenStable();
     expect(view.textContent).toContain(product.text.ru.name);
+    expect(view.querySelector('.unit-price')?.textContent).toMatch(/За штуку:\s*400/);
+    expect(button('+').getAttribute('aria-label')).toBe('Увеличить количество: Мышь');
+    expect(button('−').getAttribute('aria-label')).toBe('Уменьшить количество: Мышь');
     button('+').click();
     await fixture.whenStable();
     expect(view.querySelector('.quantity span')?.textContent).toBe('2');
@@ -90,7 +93,9 @@ describe('Cart', () => {
       },
     });
     await fixture.whenStable();
-    button('Удалить').click();
+    const removeMouse = view.querySelector<HTMLButtonElement>('button[aria-label="Удалить: Мышь"]');
+    expect(removeMouse).not.toBeNull();
+    removeMouse!.click();
     await fixture.whenStable();
     expect(view.textContent).not.toContain(product.text.ru.name);
     expect(view.textContent).toContain('Клавиатура');
@@ -98,5 +103,11 @@ describe('Cart', () => {
     await fixture.whenStable();
     expect(view.querySelectorAll('article')).toHaveLength(0);
     expect(cart.isEmpty()).toBe(true);
+    expect(view.querySelector('[role="status"]')?.textContent).toContain('Корзина очищена');
+    button('Отменить').click();
+    await fixture.whenStable();
+    expect(view.textContent).toContain('Клавиатура');
+    expect(cart.totalQuantity()).toBe(1);
+    expect(view.querySelector('[role="status"]')).toBeNull();
   });
 });

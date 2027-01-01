@@ -34,7 +34,7 @@ header {
   button[aria-pressed='false'] {
     color: #334155;
     background: transparent;
-    &:hover {
+    &:not(:disabled):hover {
       background: #dbe5f5;
     }
   }

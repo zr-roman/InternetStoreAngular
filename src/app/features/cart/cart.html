@@ -3,12 +3,18 @@
 
   @for (item of cartService.items(); track item.product.id) {
     <article class="cart-item">
-      <strong>{{ item.product.text[i18n.language()].name }}</strong>
+      <div>
+        <strong>{{ item.product.text[i18n.language()].name }}</strong>
+        <p class="unit-price">
+          {{ i18n.text().unitPrice }}:
+          {{ item.product.price | currency: 'USD' : 'symbol' : '1.0-0' : i18n.locale() }}
+        </p>
+      </div>
 
       <div class="quantity">
         <button
           type="button"
-          aria-label="− {{ i18n.text().decrease }}: {{ item.product.text[i18n.language()].name }}"
+          aria-label="{{ i18n.text().decrease }}: {{ item.product.text[i18n.language()].name }}"
           (click)="cartService.decrease(item.product.id)"
         >
           −
@@ -19,7 +25,7 @@
         <button
           type="button"
           [disabled]="item.quantity >= item.product.stock"
-          aria-label="+ {{ i18n.text().increase }}: {{ item.product.text[i18n.language()].name }}"
+          aria-label="{{ i18n.text().increase }}: {{ item.product.text[i18n.language()].name }}"
           (click)="cartService.add(item.product)"
         >
           +
@@ -32,12 +38,20 @@
         }}
       </span>
 
-      <button type="button" (click)="cartService.remove(item.product.id)">
+      <button
+        type="button"
+        aria-label="{{ i18n.text().remove }}: {{ item.product.text[i18n.language()].name }}"
+        (click)="cartService.remove(item.product.id)"
+      >
         {{ i18n.text().remove }}
       </button>
     </article>
   } @empty {
     <p>{{ i18n.text().emptyCart }}</p>
+    @if (cartService.canUndoClear()) {
+      <p role="status">{{ i18n.text().cartCleared }}</p>
+      <button type="button" (click)="cartService.undoClear()">{{ i18n.text().undo }}</button>
+    }
   }
 
   @if (!cartService.isEmpty()) {
@@ -47,7 +61,7 @@
     </h2>
 
     <a routerLink="/checkout">{{ i18n.text().checkout }}</a>
-    <button type="button" (click)="cartService.clear()">
+    <button type="button" (click)="cartService.clearWithUndo()">
       {{ i18n.text().clear }}
     </button>
   }

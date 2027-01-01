@@ -116,6 +116,47 @@ describe('CartService', () => {
     expect(cart.isEmpty()).toBe(true);
     expect(cart.totalPrice()).toBe(0);
     expect(cart.totalQuantity()).toBe(0);
+    expect(cart.canUndoClear()).toBe(false);
+  });
+
+  it('undoes a bulk clear once and discards undo after another edit', () => {
+    const cart = TestBed.inject(CartService);
+    addCopies(cart, book, 2);
+    cart.add(pen);
+    cart.clearWithUndo();
+    expect(cart.isEmpty()).toBe(true);
+    expect(cart.canUndoClear()).toBe(true);
+    expect(localStorage.getItem(CART_STORAGE_KEY)).toBe('[]');
+
+    cart.undoClear();
+    expect(cart.items()).toEqual([
+      { product: book, quantity: 2 },
+      { product: pen, quantity: 1 },
+    ]);
+    expect(cart.totalPrice()).toBe(750);
+    expect(cart.canUndoClear()).toBe(false);
+
+    cart.clearWithUndo();
+    cart.add(book);
+    expect(cart.canUndoClear()).toBe(false);
+    cart.undoClear();
+    expect(cart.items()).toEqual([{ product: book, quantity: 1 }]);
+  });
+
+  it('drops the undo option after another tab changes the cart', () => {
+    const cart = TestBed.inject(CartService);
+    cart.add(book);
+    cart.clearWithUndo();
+    expect(cart.canUndoClear()).toBe(true);
+
+    const data = JSON.stringify([{ productId: pen.id, quantity: 1 }]);
+    localStorage.setItem(CART_STORAGE_KEY, data);
+    window.dispatchEvent(
+      new StorageEvent('storage', { key: CART_STORAGE_KEY, storageArea: localStorage }),
+    );
+
+    expect(cart.items()).toEqual([{ product: pen, quantity: 1 }]);
+    expect(cart.canUndoClear()).toBe(false);
   });
 
   it('ignores operations on unknown product IDs', () => {

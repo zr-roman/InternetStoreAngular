@@ -9,7 +9,7 @@
 [![Accessibility](https://github.com/zr-roman/InternetStoreAngular/actions/workflows/accessibility.yml/badge.svg?branch=main)](https://github.com/zr-roman/InternetStoreAngular/actions/workflows/accessibility.yml)
 [![Lighthouse CI](https://github.com/zr-roman/InternetStoreAngular/actions/workflows/lighthouse.yml/badge.svg?branch=main)](https://github.com/zr-roman/InternetStoreAngular/actions/workflows/lighthouse.yml)
 
-TechStore is a bilingual Angular 22 storefront built to explore standalone components, Signals and automated testing. It runs entirely in the browser with a local catalog of three products. You can add items, change quantities up to the available stock, remove individual items or clear the cart.
+TechStore is a bilingual Angular 22 storefront built to explore standalone components, Signals and automated testing. It runs entirely in the browser with a local catalog of three products. You can add items, change quantities up to the available stock, remove individual items or clear the cart with an undo option. The cart shows unit prices and line totals.
 
 English is the default. Switch between **EN** and **RU** in the header. Prices stay in USD. The cart and language preference persist in `localStorage` when browser storage is available.
 
