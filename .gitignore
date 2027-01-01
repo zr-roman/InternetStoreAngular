@@ -51,3 +51,7 @@ Thumbs.db
 /.lighthouseci/
 /lighthouse-report/
 /accessibility-report/
+
+# Stryker
+/.stryker-tmp/
+/reports/mutation/
