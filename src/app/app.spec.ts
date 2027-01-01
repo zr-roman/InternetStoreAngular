@@ -5,11 +5,13 @@ import { appConfig } from './app.config';
 describe('App', () => {
   beforeEach(() => {
     localStorage.removeItem('tech-store-cart');
+    localStorage.removeItem('tech-store-preferred-language');
     TestBed.configureTestingModule({ providers: appConfig.providers });
   });
 
   afterEach(() => {
     localStorage.removeItem('tech-store-cart');
+    localStorage.removeItem('tech-store-preferred-language');
   });
 
   it('keeps the catalog, header and cart in sync through a purchase and removal', async () => {
