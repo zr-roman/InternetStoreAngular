@@ -1,68 +1,32 @@
-import { computed, Injectable, signal, effect } from '@angular/core';
+import { computed, DestroyRef, inject, Injectable, InjectionToken, signal } from '@angular/core';
 import { PRODUCTS } from '../data/products';
 import { CartItem } from '../models/cart-item';
 import { Product } from '../models/product';
 
-@Injectable({
+export const CART_CATALOG = new InjectionToken<readonly Product[]>('Cart catalog', {
   providedIn: 'root',
-})
+  factory: () => PRODUCTS,
+});
+
+interface StoredCartItem {
+  productId: number;
+  quantity: number;
+}
+
+const STORAGE_KEY = 'tech-store-cart-v1';
+const LEGACY_KEY = 'tech-store-cart';
+
+@Injectable({ providedIn: 'root' })
 export class CartService {
-  constructor() {
-    effect(() => {
-      const items = this.items();
+  private readonly catalog = inject(CART_CATALOG);
+  private readonly cartItems = signal<StoredCartItem[]>(this.loadCart());
 
-      try {
-        localStorage.setItem(this.storageKey, JSON.stringify(items));
-      } catch {
-        console.warn('Не удалось сохранить корзину');
-      }
-    });
-  }
-
-  private readonly storageKey = 'tech-store-cart';
-
-  private readonly cartItems = signal<CartItem[]>(this.loadCart());
-
-  private loadCart(): CartItem[] {
-    try {
-      const savedCart = localStorage.getItem(this.storageKey);
-
-      if (!savedCart) {
-        return [];
-      }
-
-      const items: unknown = JSON.parse(savedCart);
-
-      if (!Array.isArray(items)) {
-        return [];
-      }
-
-      const valid: CartItem[] = items.filter(
-        (item) =>
-          item?.product &&
-          Number.isInteger(item.product.id) &&
-          typeof item.product.name === 'string' &&
-          Number.isFinite(item.product.price) &&
-          item.product.price >= 0 &&
-          Number.isInteger(item.product.stock) &&
-          Number.isInteger(item.quantity) &&
-          item.quantity > 0 &&
-          item.quantity <= item.product.stock,
-      );
-
-      // Refresh saved prices, including carts created before the switch to USD.
-      return valid.map((item) => {
-        const current = PRODUCTS.find(
-          (product) => product.id === item.product.id && product.name === item.product.name,
-        );
-        return current ? { product: current, quantity: item.quantity } : item;
-      });
-    } catch {
-      return [];
-    }
-  }
-
-  readonly items = this.cartItems.asReadonly();
+  readonly items = computed<CartItem[]>(() =>
+    this.cartItems().flatMap((item) => {
+      const product = this.catalog.find((entry) => entry.id === item.productId);
+      return product ? [{ product, quantity: item.quantity }] : [];
+    }),
+  );
 
   readonly totalQuantity = computed(() =>
     this.items().reduce((sum, item) => sum + item.quantity, 0),
@@ -74,43 +38,123 @@ export class CartService {
 
   readonly isEmpty = computed(() => this.items().length === 0);
 
-  add(product: Product): void {
-    if (product.stock <= 0) {
-      return;
+  constructor() {
+    if (typeof window !== 'undefined') {
+      const onStorage = (event: StorageEvent) => {
+        try {
+          if (
+            event.storageArea !== window.localStorage ||
+            (event.key !== STORAGE_KEY && event.key !== null)
+          )
+            return;
+          const value = window.localStorage.getItem(STORAGE_KEY);
+          this.cartItems.set(value === null ? [] : this.parseCart(value, false));
+        } catch {
+          console.warn('Could not read cart from storage');
+        }
+      };
+      window.addEventListener('storage', onStorage);
+      inject(DestroyRef).onDestroy(() => window.removeEventListener('storage', onStorage));
     }
+  }
 
-    this.cartItems.update((items) => {
-      const existingItem = items.find((item) => item.product.id === product.id);
+  private normalize(value: unknown, legacy: boolean): StoredCartItem[] {
+    if (!Array.isArray(value)) return [];
+    const quantities = new Map<number, number>();
 
-      if (!existingItem) {
-        return [...items, { product, quantity: 1 }];
+    for (const item of value) {
+      if (typeof item !== 'object' || item === null) continue;
+      const record = item as Record<string, unknown>;
+      const productId = legacy
+        ? (record['product'] as Record<string, unknown> | null)?.['id']
+        : record['productId'];
+      const quantity = record['quantity'];
+      if (
+        !Number.isSafeInteger(productId) ||
+        !Number.isSafeInteger(quantity) ||
+        (quantity as number) <= 0
+      ) {
+        continue;
       }
+      const product = this.catalog.find((entry) => entry.id === productId);
+      if (!product || !Number.isSafeInteger(product.stock) || product.stock <= 0) continue;
+      const previous = quantities.get(product.id) ?? 0;
+      quantities.set(product.id, Math.min(product.stock, previous + (quantity as number)));
+    }
+    return Array.from(quantities, ([productId, quantity]) => ({ productId, quantity }));
+  }
 
-      if (existingItem.quantity >= product.stock) {
-        return items;
+  private parseCart(value: string, legacy: boolean): StoredCartItem[] {
+    try {
+      return this.normalize(JSON.parse(value), legacy);
+    } catch {
+      return [];
+    }
+  }
+
+  private loadCart(): StoredCartItem[] {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved !== null) return this.parseCart(saved, false);
+      const legacy = localStorage.getItem(LEGACY_KEY);
+      if (legacy === null) return [];
+      const items = this.parseCart(legacy, true);
+      // Retain the old data if writing the new format fails.
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+        localStorage.removeItem(LEGACY_KEY);
+      } catch {
+        console.warn('Could not migrate cart in storage');
       }
+      return items;
+    } catch {
+      return [];
+    }
+  }
 
-      return items.map((item) =>
-        item.product.id === product.id ? { ...item, quantity: item.quantity + 1 } : item,
+  private update(items: StoredCartItem[]): void {
+    this.cartItems.set(items);
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+    } catch {
+      console.warn('Could not save cart to storage');
+    }
+  }
+
+  add(product: Product): void {
+    const current = this.catalog.find((entry) => entry.id === product.id);
+    if (!current || !Number.isSafeInteger(current.stock) || current.stock <= 0) return;
+    const items = this.cartItems();
+    const existing = items.find((item) => item.productId === current.id);
+    if (!existing) {
+      this.update([...items, { productId: current.id, quantity: 1 }]);
+    } else if (existing.quantity < current.stock) {
+      this.update(
+        items.map((item) =>
+          item.productId === current.id ? { ...item, quantity: item.quantity + 1 } : item,
+        ),
       );
-    });
+    }
   }
 
   decrease(productId: number): void {
-    this.cartItems.update((items) =>
+    const items = this.cartItems();
+    if (!items.some((item) => item.productId === productId)) return;
+    this.update(
       items
         .map((item) =>
-          item.product.id === productId ? { ...item, quantity: item.quantity - 1 } : item,
+          item.productId === productId ? { ...item, quantity: item.quantity - 1 } : item,
         )
         .filter((item) => item.quantity > 0),
     );
   }
 
   remove(productId: number): void {
-    this.cartItems.update((items) => items.filter((item) => item.product.id !== productId));
+    const items = this.cartItems().filter((item) => item.productId !== productId);
+    if (items.length !== this.cartItems().length) this.update(items);
   }
 
   clear(): void {
-    this.cartItems.set([]);
+    if (this.cartItems().length) this.update([]);
   }
 }

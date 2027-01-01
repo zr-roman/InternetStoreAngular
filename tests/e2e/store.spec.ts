@@ -114,7 +114,7 @@ test('restores the cart after reload and persists clearing it', async ({ page })
 
 test('recovers from corrupt saved data and accepts new purchases', async ({ page }) => {
   const { buy, header, expectEmpty } = store(page);
-  await page.evaluate(() => localStorage.setItem('tech-store-cart', '{'));
+  await page.evaluate(() => localStorage.setItem('tech-store-cart-v1', '{'));
   await page.reload();
   await expectEmpty();
   await buy('Ноутбук');
@@ -141,4 +141,38 @@ test('switches languages without losing the cart and restores the selection', as
   await expect(cart).toContainText('Ноутбук');
   await expect(cart).toContainText('1 798 $');
   await expect(page.getByRole('banner')).toContainText('Корзина (2)');
+});
+
+test('migrates a legacy cart and normalizes obsolete product snapshots', async ({ page }) => {
+  await page.evaluate(() => {
+    localStorage.removeItem('tech-store-cart-v1');
+    localStorage.setItem(
+      'tech-store-cart',
+      JSON.stringify([
+        { product: { id: 1, name: 'Old name', price: 89990, stock: 99 }, quantity: 8 },
+        { product: { id: 1, name: 'Older name', price: 10, stock: 99 }, quantity: 8 },
+        { product: { id: 999, name: 'Removed', price: 1, stock: 1 }, quantity: 1 },
+      ]),
+    );
+  });
+  await page.reload();
+  await expect(page.locator('app-cart article')).toHaveCount(1);
+  await expect(page.locator('app-cart article')).toContainText('Ноутбук');
+  await expect(page.locator('app-cart h3')).toHaveText('Итого: 8 990 $');
+  const saved = await page.evaluate(() => ({
+    legacy: localStorage.getItem('tech-store-cart'),
+    current: JSON.parse(localStorage.getItem('tech-store-cart-v1')!),
+  }));
+  expect(saved).toEqual({ legacy: null, current: [{ productId: 1, quantity: 10 }] });
+});
+
+test('synchronizes purchases and clearing across tabs', async ({ page, context }) => {
+  const second = await context.newPage();
+  await second.goto('/');
+  await expect(second.getByRole('heading', { name: 'Каталог товаров' })).toBeVisible();
+  await page.getByRole('button', { name: 'В корзину' }).first().click();
+  await expect(second.getByRole('banner')).toContainText('Корзина (1)');
+  await second.getByRole('button', { name: 'Очистить корзину' }).click();
+  await expect(page.getByRole('banner')).toContainText('Корзина (0)');
+  await expect(page.getByText('Корзина пуста')).toBeVisible();
 });

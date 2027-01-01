@@ -1,10 +1,11 @@
 import { TestBed } from '@angular/core/testing';
 import { vi } from 'vitest';
 import { Product } from '../models/product';
-import { CartService } from './cart.service';
+import { CART_CATALOG, CartService } from './cart.service';
 
 describe('CartService', () => {
-  const key = 'tech-store-cart';
+  const key = 'tech-store-cart-v1';
+  const legacyKey = 'tech-store-cart';
   const book: Product = { id: 1, name: 'Книга', description: 'Том 1', price: 350, stock: 2 };
   const pen: Product = { ...book, id: 2, name: 'Ручка', price: 50, stock: 5 };
 
@@ -16,19 +17,26 @@ describe('CartService', () => {
 
   beforeEach(() => {
     localStorage.removeItem(key);
+    localStorage.removeItem(legacyKey);
+    TestBed.configureTestingModule({
+      providers: [{ provide: CART_CATALOG, useValue: [book, pen] }],
+    });
   });
 
   afterEach(() => {
     vi.restoreAllMocks();
     localStorage.removeItem(key);
+    localStorage.removeItem(legacyKey);
   });
 
   it('refreshes ruble prices from the USD catalog when restoring an older cart', () => {
-    const product = { ...book, name: 'Ноутбук', price: 89990 };
-    localStorage.setItem(key, JSON.stringify([{ product, quantity: 2 }]));
+    const product = { ...book, name: 'Old name', price: 89990 };
+    localStorage.setItem(legacyKey, JSON.stringify([{ product, quantity: 2 }]));
     const cart = TestBed.inject(CartService);
     expect(cart.totalQuantity()).toBe(2);
-    expect(cart.totalPrice()).toBe(1798);
+    expect(cart.totalPrice()).toBe(700);
+    expect(cart.items()[0].product.name).toBe(book.name);
+    expect(localStorage.getItem(legacyKey)).toBeNull();
   });
 
   it('starts empty and updates computed totals for different products', () => {
@@ -51,7 +59,7 @@ describe('CartService', () => {
 
   it('rejects unavailable products and caps quantity at stock', () => {
     const cart = TestBed.inject(CartService);
-    cart.add({ ...pen, stock: 0 });
+    cart.add({ ...pen, id: 99, stock: 0 });
     addCopies(cart, book, book.stock + 1);
     expect(cart.items()).toEqual([{ product: book, quantity: 2 }]);
   });
@@ -92,9 +100,12 @@ describe('CartService', () => {
     const cart = TestBed.inject(CartService);
     addCopies(cart, book, 2);
     TestBed.tick();
-    expect(JSON.parse(localStorage.getItem(key)!)).toEqual([{ product: book, quantity: 2 }]);
+    expect(JSON.parse(localStorage.getItem(key)!)).toEqual([{ productId: book.id, quantity: 2 }]);
 
     TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [{ provide: CART_CATALOG, useValue: [book, pen] }],
+    });
     const restored = TestBed.inject(CartService);
     expect(restored.totalPrice()).toBe(700);
     restored.clear();
@@ -107,24 +118,62 @@ describe('CartService', () => {
     expect(TestBed.inject(CartService).items()).toEqual([]);
   });
 
-  it('restores only valid lines from a partially corrupted cart', () => {
-    const valid = { product: pen, quantity: 1 };
+  it('normalizes duplicates, removed products, invalid quantities and reduced stock', () => {
     localStorage.setItem(
       key,
       JSON.stringify([
+        { productId: book.id, quantity: 1 },
+        { productId: book.id, quantity: 9 },
+        { productId: pen.id, quantity: 1 },
+        { productId: 999, quantity: 1 },
+        { productId: book.id, quantity: -1 },
+        { productId: book.id, quantity: 1.5 },
         null,
-        {},
-        valid,
-        { product: book, quantity: 0 },
-        { product: book, quantity: 1.5 },
-        { product: book, quantity: 3 },
-        { product: { ...book, price: -1 }, quantity: 1 },
-        { product: { ...book, id: '1' }, quantity: 1 },
-        { product: { ...book, stock: null }, quantity: 1 },
-        { product: { ...book, name: null }, quantity: 1 },
       ]),
     );
-    expect(TestBed.inject(CartService).items()).toEqual([valid]);
+    const cart = TestBed.inject(CartService);
+    expect(cart.items()).toEqual([
+      { product: book, quantity: 2 },
+      { product: pen, quantity: 1 },
+    ]);
+  });
+
+  it('drops products that have no remaining stock', () => {
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [{ provide: CART_CATALOG, useValue: [{ ...book, stock: 0 }] }],
+    });
+    localStorage.setItem(key, JSON.stringify([{ productId: book.id, quantity: 1 }]));
+    expect(TestBed.inject(CartService).items()).toEqual([]);
+  });
+
+  it('preserves old data and the in-memory cart when migration cannot be saved', () => {
+    localStorage.setItem(legacyKey, JSON.stringify([{ product: book, quantity: 1 }]));
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new Error('blocked');
+    });
+    vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const cart = TestBed.inject(CartService);
+    expect(cart.totalQuantity()).toBe(1);
+    expect(localStorage.getItem(legacyKey)).not.toBeNull();
+  });
+
+  it('syncs external changes without writing them back and removes its listener on destroy', () => {
+    const cart = TestBed.inject(CartService);
+    const data = JSON.stringify([{ productId: book.id, quantity: 1 }]);
+    localStorage.setItem(key, data);
+    const write = vi.spyOn(Storage.prototype, 'setItem');
+    window.dispatchEvent(
+      new StorageEvent('storage', { key, newValue: data, storageArea: localStorage }),
+    );
+    expect(cart.totalQuantity()).toBe(1);
+    expect(write).not.toHaveBeenCalled();
+    TestBed.resetTestingModule();
+    localStorage.setItem(key, '[]');
+    window.dispatchEvent(
+      new StorageEvent('storage', { key, newValue: '[]', storageArea: localStorage }),
+    );
+    expect(cart.totalQuantity()).toBe(1);
   });
 
   it('keeps the cart usable when storage is unavailable', () => {

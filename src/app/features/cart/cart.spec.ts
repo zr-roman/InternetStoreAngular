@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { LanguageService } from '../../core/services/language.service';
-import { CartService } from '../../core/services/cart.service';
+import { CART_CATALOG, CartService } from '../../core/services/cart.service';
 import { Cart } from './cart';
 
 describe('Cart', () => {
@@ -11,7 +11,13 @@ describe('Cart', () => {
 
   beforeEach(() => {
     localStorage.removeItem('tech-store-cart');
+    localStorage.removeItem('tech-store-cart-v1');
     TestBed.inject(LanguageService).language.set('ru');
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: CART_CATALOG, useValue: [product, { ...product, id: 2, name: 'Клавиатура' }] },
+      ],
+    });
     fixture = TestBed.createComponent(Cart);
     cart = TestBed.inject(CartService);
     view = fixture.nativeElement;
@@ -20,6 +26,7 @@ describe('Cart', () => {
 
   afterEach(() => {
     localStorage.removeItem('tech-store-cart');
+    localStorage.removeItem('tech-store-cart-v1');
   });
 
   function button(label: string) {
