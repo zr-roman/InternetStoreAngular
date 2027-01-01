@@ -32,15 +32,31 @@ describe('ProductCard', () => {
     expect(listener).toHaveBeenCalledExactlyOnceWith(product);
   });
 
-  it('disables purchases when stock drops to zero', () => {
+  it.each([0, -1, 1.5, NaN])('disables purchases for invalid or unavailable stock %s', (stock) => {
     const listener = vi.fn();
     fixture.componentInstance.addToCart.subscribe(listener);
-    fixture.componentRef.setInput('product', { ...product, stock: 0 });
+    fixture.componentRef.setInput('product', { ...product, stock });
     fixture.detectChanges();
     expect(card.textContent).toContain('Нет в наличии');
     const button = card.querySelector('button')!;
     expect(button.disabled).toBe(true);
     button.click();
     expect(listener).not.toHaveBeenCalled();
+  });
+  it('shows the limit and re-enables adding after quantity decreases', () => {
+    const listener = vi.fn();
+    fixture.componentInstance.addToCart.subscribe(listener);
+    fixture.componentRef.setInput('inCartQuantity', 2);
+    fixture.detectChanges();
+    const button = card.querySelector('button')!;
+    expect(button.disabled).toBe(true);
+    expect(button.textContent).toContain('Достигнут лимит');
+    expect(card.querySelector('[aria-live]')?.textContent).toContain('2 / 2');
+    button.click();
+    expect(listener).not.toHaveBeenCalled();
+    fixture.componentRef.setInput('inCartQuantity', 1);
+    fixture.detectChanges();
+    expect(button.disabled).toBe(false);
+    expect(button.textContent).toContain('В корзину');
   });
 });

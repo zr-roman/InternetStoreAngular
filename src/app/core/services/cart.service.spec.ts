@@ -229,4 +229,16 @@ describe('CartService', () => {
     expect(cart.totalPrice()).toBe(350);
     expect(warn).toHaveBeenCalled();
   });
+  it('keeps the quantity lookup in sync with additions, removal and clearing', () => {
+    const cart = TestBed.inject(CartService);
+    expect(cart.quantitiesById().get(book.id)).toBeUndefined();
+    cart.add(book);
+    expect(cart.quantitiesById().get(book.id)).toBe(1);
+    cart.add(pen);
+    cart.remove(book.id);
+    expect(cart.quantitiesById().get(book.id)).toBeUndefined();
+    expect(cart.quantitiesById().get(pen.id)).toBe(1);
+    cart.clear();
+    expect(cart.quantitiesById().size).toBe(0);
+  });
 });

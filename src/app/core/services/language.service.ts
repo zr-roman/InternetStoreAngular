@@ -15,6 +15,8 @@ const messages = {
     stock: 'В наличии',
     unavailable: 'Нет в наличии',
     buy: 'В корзину',
+    inCart: 'В корзине',
+    stockLimit: 'Достигнут лимит',
     cart: 'Корзина',
     emptyCart: 'Корзина пуста',
     remove: 'Удалить',
@@ -45,6 +47,8 @@ const messages = {
     stock: 'In stock',
     unavailable: 'Out of stock',
     buy: 'Add to cart',
+    inCart: 'In cart',
+    stockLimit: 'Stock limit reached',
     cart: 'Cart',
     emptyCart: 'Your cart is empty',
     remove: 'Remove',
@@ -102,6 +106,12 @@ export class LanguageService {
         // Language switching also works when the browser blocks storage.
       }
     });
+  }
+
+  purchaseLabel(stock: number, quantity: number): string {
+    if (stock === 0) return this.text().unavailable;
+    if (quantity >= stock) return this.text().stockLimit;
+    return this.text().buy;
   }
 
   product(product: Product): ProductText {

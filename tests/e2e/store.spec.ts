@@ -92,12 +92,24 @@ test('enforces stock limits from both the catalog and the cart', async ({ page }
   }
   const plus = rows.getByRole('button', { name: '+' });
   await expect(plus).toBeDisabled();
-  await buy('Смартфон');
+  await header.getByRole('link', { name: 'Каталог товаров' }).click();
+  const card = page.getByRole('article').filter({ hasText: 'Смартфон' });
+  await expect(card.getByRole('button', { name: 'Достигнут лимит' })).toBeDisabled();
+  await expect(card.getByText('В корзине: 5 / 5')).toBeVisible();
+  await card.getByRole('link', { name: 'Смартфон' }).click();
+  await expect(page.getByRole('button', { name: 'Достигнут лимит' })).toBeDisabled();
+  await page.reload();
+  await expect(page.getByRole('button', { name: 'Достигнут лимит' })).toBeDisabled();
+  await header.getByRole('link', { name: 'Корзина' }).click();
   await expect(header).toContainText('Корзина (5)');
   await expect(total).toHaveText('Итого: 2 995 $');
   await rows.getByRole('button', { name: '−' }).click();
   await expect(plus).toBeEnabled();
   await expect(header).toContainText('Корзина (4)');
+  await header.getByRole('link', { name: 'Каталог товаров' }).click();
+  await expect(card.getByRole('button', { name: 'В корзину' })).toBeEnabled();
+  await card.getByRole('link', { name: 'Смартфон' }).click();
+  await expect(page.getByRole('button', { name: 'В корзину' })).toBeEnabled();
 });
 
 test('restores the cart after reload and persists clearing it', async ({ page }) => {
@@ -166,7 +178,7 @@ test('migrates a legacy cart and normalizes obsolete product snapshots', async (
   await page.getByRole('link', { name: 'Корзина' }).click();
   await expect(page.locator('app-cart article')).toHaveCount(1);
   await expect(page.locator('app-cart article')).toContainText('Ноутбук');
-  await expect(page.locator('app-cart h3')).toHaveText('Итого: 8 990 $');
+  await expect(page.locator('app-cart h2')).toHaveText('Итого: 8 990 $');
   const saved = await page.evaluate(() => ({
     legacy: localStorage.getItem('tech-store-cart'),
     current: JSON.parse(localStorage.getItem('tech-store-cart-v1')!),
@@ -235,4 +247,19 @@ test('browser back returns from the cart to the catalog with cart contents intac
   await page.goBack();
   await expect(page).toHaveURL(/\/catalog$/);
   await expect(page.getByRole('banner')).toContainText('Корзина (1)');
+});
+
+test('updates product availability after another tab changes the cart', async ({
+  page,
+  context,
+}) => {
+  const { buy } = store(page);
+  for (let i = 0; i < 5; i++) await buy('Смартфон');
+  await page.goto('/product/2');
+  await expect(page.getByRole('button', { name: 'Достигнут лимит' })).toBeDisabled();
+  const other = await context.newPage();
+  await other.goto('/cart');
+  await other.getByRole('button', { name: 'Очистить корзину' }).click();
+  await expect(page.getByRole('button', { name: 'В корзину' })).toBeEnabled();
+  await expect(page.getByText('В корзине: 0 / 5')).toBeVisible();
 });

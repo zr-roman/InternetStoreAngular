@@ -41,10 +41,10 @@
   }
 
   @if (!cartService.isEmpty()) {
-    <h3>
+    <h2>
       {{ i18n.text().total }}:
       {{ cartService.totalPrice() | currency: 'USD' : 'symbol' : '1.0-0' : i18n.locale() }}
-    </h3>
+    </h2>
 
     <a routerLink="/checkout">{{ i18n.text().checkout }}</a>
     <button type="button" (click)="cartService.clear()">

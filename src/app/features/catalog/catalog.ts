@@ -13,7 +13,7 @@ import { CartService } from '../../core/services/cart.service';
 })
 export class Catalog {
   readonly i18n = inject(LanguageService);
-  private readonly cartService = inject(CartService);
+  readonly cartService = inject(CartService);
 
   readonly products = PRODUCTS;
 

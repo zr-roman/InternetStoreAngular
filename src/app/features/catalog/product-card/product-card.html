@@ -9,13 +9,14 @@
     {{ product().price | currency: 'USD' : 'symbol' : '1.0-0' : i18n.locale() }}
   </strong>
 
-  @if (product().stock > 0) {
-    <p>{{ i18n.text().stock }}: {{ product().stock }}</p>
+  @if (stock() > 0) {
+    <p>{{ i18n.text().stock }}: {{ stock() }}</p>
   } @else {
     <p>{{ i18n.text().unavailable }}</p>
   }
 
-  <button type="button" [disabled]="product().stock === 0" (click)="addToCart.emit(product())">
-    {{ i18n.text().buy }}
+  <p aria-live="polite">{{ i18n.text().inCart }}: {{ inCartQuantity() }} / {{ stock() }}</p>
+  <button type="button" [disabled]="cannotAdd()" (click)="addToCart.emit(product())">
+    {{ buttonLabel() }}
   </button>
 </article>

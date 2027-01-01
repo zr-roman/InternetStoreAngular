@@ -18,7 +18,15 @@ describe('ProductPage', () => {
     fixture.detectChanges();
     expect(fixture.nativeElement.textContent).toContain('Laptop');
     fixture.nativeElement.querySelector('button').click();
-    expect(TestBed.inject(CartService).totalQuantity()).toBe(1);
+    const cart = TestBed.inject(CartService);
+    expect(cart.totalQuantity()).toBe(1);
+    for (let i = 1; i < 10; i++) fixture.nativeElement.querySelector('button').click();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('button').disabled).toBe(true);
+    expect(fixture.nativeElement.textContent).toContain('Stock limit reached');
+    cart.decrease(1);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('button').disabled).toBe(false);
     localStorage.removeItem('tech-store-cart-v1');
   });
 

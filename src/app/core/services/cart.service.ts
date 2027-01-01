@@ -1,6 +1,7 @@
 import { computed, DestroyRef, inject, Injectable, InjectionToken, signal } from '@angular/core';
 import { PRODUCTS } from '../data/products';
 import { CartItem } from '../models/cart-item';
+import { availableStock } from '../models/product-stock';
 import { Product } from '../models/product';
 
 export const CART_CATALOG = new InjectionToken<readonly Product[]>('Cart catalog', {
@@ -26,6 +27,10 @@ export class CartService {
       const product = this.catalog.find((entry) => entry.id === item.productId);
       return product ? [{ product, quantity: item.quantity }] : [];
     }),
+  );
+
+  readonly quantitiesById = computed<ReadonlyMap<number, number>>(
+    () => new Map(this.items().map((item) => [item.product.id, item.quantity])),
   );
 
   readonly totalQuantity = computed(() =>
@@ -77,7 +82,7 @@ export class CartService {
         continue;
       }
       const product = this.catalog.find((entry) => entry.id === productId);
-      if (!product || !Number.isSafeInteger(product.stock) || product.stock <= 0) continue;
+      if (!product || availableStock(product.stock) === 0) continue;
       const previous = quantities.get(product.id) ?? 0;
       quantities.set(product.id, Math.min(product.stock, previous + (quantity as number)));
     }
@@ -123,7 +128,7 @@ export class CartService {
 
   add(product: Product): void {
     const current = this.catalog.find((entry) => entry.id === product.id);
-    if (!current || !Number.isSafeInteger(current.stock) || current.stock <= 0) return;
+    if (!current || availableStock(current.stock) === 0) return;
     const items = this.cartItems();
     const existing = items.find((item) => item.productId === current.id);
     if (!existing) {

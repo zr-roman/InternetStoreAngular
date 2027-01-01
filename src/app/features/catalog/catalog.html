@@ -3,7 +3,11 @@
 
   <div class="products">
     @for (product of products; track product.id) {
-      <app-product-card [product]="product" (addToCart)="addToCart($event)" />
+      <app-product-card
+        [product]="product"
+        [inCartQuantity]="cartService.quantitiesById().get(product.id) ?? 0"
+        (addToCart)="addToCart($event)"
+      />
     } @empty {
       <p>{{ i18n.text().emptyCatalog }}</p>
     }
