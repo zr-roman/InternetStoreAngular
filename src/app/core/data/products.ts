@@ -1,6 +1,6 @@
 import { Product } from '../models/product';
 
-export const PRODUCTS = [
+const catalog = [
   {
     id: 1,
     text: {
@@ -28,8 +28,19 @@ export const PRODUCTS = [
     price: 99,
     stock: 15,
   },
-] satisfies Product[];
+] as const satisfies readonly Product[];
 
-export function findProductById(id: string | null | undefined): Product | undefined {
+for (const product of catalog) {
+  Object.freeze(product.text.en);
+  Object.freeze(product.text.ru);
+  Object.freeze(product.text);
+  Object.freeze(product);
+}
+
+export const PRODUCTS = Object.freeze(catalog);
+
+export function findProductById(
+  id: string | null | undefined,
+): (typeof PRODUCTS)[number] | undefined {
   return PRODUCTS.find((product) => String(product.id) === id);
 }
