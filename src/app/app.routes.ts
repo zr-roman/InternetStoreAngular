@@ -1,6 +1,6 @@
 import { inject } from '@angular/core';
 import { Routes, Router } from '@angular/router';
-import { PRODUCTS } from './core/data/products';
+import { findProductById } from './core/data/products';
 import { CartService } from './core/services/cart.service';
 
 export const routes: Routes = [
@@ -15,7 +15,7 @@ export const routes: Routes = [
     title: 'product',
     canActivate: [
       (route) => {
-        const valid = PRODUCTS.some((product) => String(product.id) === route.paramMap.get('id'));
+        const valid = !!findProductById(route.paramMap.get('id'));
         return valid || inject(Router).parseUrl('/not-found');
       },
     ],

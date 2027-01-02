@@ -29,3 +29,7 @@ export const PRODUCTS = [
     stock: 15,
   },
 ] satisfies Product[];
+
+export function findProductById(id: string | null | undefined): Product | undefined {
+  return PRODUCTS.find((product) => String(product.id) === id);
+}

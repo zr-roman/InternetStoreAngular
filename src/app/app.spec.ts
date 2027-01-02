@@ -32,6 +32,18 @@ describe('App routing', () => {
     expect(document.title).toBe('Корзина · TechStore');
   });
 
+  it('updates a reused product route when its ID changes', async () => {
+    const harness = await RouterTestingHarness.create('/product/1');
+    const productPage = harness.routeDebugElement?.componentInstance;
+    expect(harness.routeNativeElement?.textContent).toContain('Laptop');
+
+    await harness.navigateByUrl('/product/2');
+    expect(harness.routeDebugElement?.componentInstance).toBe(productPage);
+    expect(harness.routeNativeElement?.textContent).toContain('Smartphone');
+    expect(harness.routeNativeElement?.textContent).toContain('$599');
+    expect(harness.routeNativeElement?.textContent).toContain('In stock: 5');
+  });
+
   it('redirects empty checkout and renders not found for unknown products and paths', async () => {
     const router = TestBed.inject(Router);
     const harness = await RouterTestingHarness.create();

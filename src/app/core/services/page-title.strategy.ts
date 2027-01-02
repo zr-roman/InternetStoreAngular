@@ -3,7 +3,7 @@ import { effect, inject, Injectable, signal } from '@angular/core';
 import { PRIMARY_OUTLET, RouterStateSnapshot, TitleStrategy } from '@angular/router';
 import { Title } from '@angular/platform-browser';
 import { LanguageService } from './language.service';
-import { PRODUCTS } from '../data/products';
+import { findProductById } from '../data/products';
 
 @Injectable()
 export class PageTitleStrategy extends TitleStrategy {
@@ -22,7 +22,7 @@ export class PageTitleStrategy extends TitleStrategy {
         route = route.children.find((child) => child.outlet === PRIMARY_OUTLET);
       }
       const key = state ? this.buildTitle(state) : undefined;
-      const product = PRODUCTS.find((item) => String(item.id) === route?.paramMap.get('id'));
+      const product = findProductById(route?.paramMap.get('id'));
       const labels = this.language.text();
       let heading: string = labels.catalog;
       if (key === 'product' && product) heading = product.text[language].name;
