@@ -21,7 +21,7 @@ export class PageTitleStrategy extends TitleStrategy {
       while (route?.children.some((child) => child.outlet === PRIMARY_OUTLET)) {
         route = route.children.find((child) => child.outlet === PRIMARY_OUTLET);
       }
-      const key = state ? this.buildTitle(state) : undefined;
+      const key: unknown = route?.data['titleKey'];
       const product = findProductById(route?.paramMap.get('id'));
       const labels = this.language.text();
       let heading: string = labels.catalog;

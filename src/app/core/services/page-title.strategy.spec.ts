@@ -1,15 +1,17 @@
 import { TestBed } from '@angular/core/testing';
 import { Title } from '@angular/platform-browser';
 import { convertToParamMap, PRIMARY_OUTLET, RouterStateSnapshot } from '@angular/router';
-import { vi } from 'vitest';
 import { LanguageService } from './language.service';
 import { PageTitleStrategy } from './page-title.strategy';
 import { clearStoreStorage } from '../testing/storage';
+import { PageTitleKey } from '../i18n/page-title-key';
 
-function routeState(id?: string): RouterStateSnapshot {
+function routeState(titleKey?: PageTitleKey, id?: string, title?: string): RouterStateSnapshot {
   const primary = {
     outlet: PRIMARY_OUTLET,
     children: [],
+    data: titleKey ? { titleKey } : {},
+    title,
     paramMap: convertToParamMap(id ? { id } : {}),
   };
   const auxiliary = {
@@ -30,7 +32,6 @@ describe('PageTitleStrategy without routed components', () => {
   });
 
   afterEach(() => {
-    vi.restoreAllMocks();
     clearStoreStorage();
     document.title = originalTitle;
     document.documentElement.lang = originalLang;
@@ -45,13 +46,11 @@ describe('PageTitleStrategy without routed components', () => {
 
   it('updates product titles for route parameter and language changes', () => {
     const strategy = TestBed.inject(PageTitleStrategy);
-    const titleKey = vi.spyOn(strategy, 'buildTitle').mockReturnValue('product');
-    strategy.updateTitle(routeState('1'));
+    strategy.updateTitle(routeState('product', '1'));
     TestBed.tick();
-    expect(titleKey).toHaveBeenCalled();
     expect(TestBed.inject(Title).getTitle()).toBe('Laptop · TechStore');
 
-    strategy.updateTitle(routeState('2'));
+    strategy.updateTitle(routeState('product', '2'));
     TestBed.tick();
     expect(TestBed.inject(Title).getTitle()).toBe('Smartphone · TechStore');
 
@@ -65,18 +64,30 @@ describe('PageTitleStrategy without routed components', () => {
     ['cart', 'Cart · TechStore'],
     ['checkout', 'Checkout · TechStore'],
     ['notFound', 'Page not found · TechStore'],
-  ])('sets the %s page title', (key, expected) => {
+  ] as const)('sets the %s page title', (key, expected) => {
     const strategy = TestBed.inject(PageTitleStrategy);
-    vi.spyOn(strategy, 'buildTitle').mockReturnValue(key);
-    strategy.updateTitle(routeState());
+    strategy.updateTitle(routeState(key));
     TestBed.tick();
     expect(TestBed.inject(Title).getTitle()).toBe(expected);
   });
 
+  it('uses titleKey rather than an ordinary route title', () => {
+    const strategy = TestBed.inject(PageTitleStrategy);
+    strategy.updateTitle(routeState('cart', undefined, 'Custom route title'));
+    TestBed.tick();
+    expect(TestBed.inject(Title).getTitle()).toBe('Cart · TechStore');
+  });
+
+  it('falls back to the catalog title when a route has no titleKey', () => {
+    const strategy = TestBed.inject(PageTitleStrategy);
+    strategy.updateTitle(routeState(undefined, undefined, 'Custom route title'));
+    TestBed.tick();
+    expect(TestBed.inject(Title).getTitle()).toBe('Product catalog · TechStore');
+  });
+
   it('falls back to the catalog title when the product ID is unknown', () => {
     const strategy = TestBed.inject(PageTitleStrategy);
-    vi.spyOn(strategy, 'buildTitle').mockReturnValue('product');
-    strategy.updateTitle(routeState('999'));
+    strategy.updateTitle(routeState('product', '999'));
     TestBed.tick();
     expect(TestBed.inject(Title).getTitle()).toBe('Product catalog · TechStore');
   });
