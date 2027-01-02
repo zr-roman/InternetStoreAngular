@@ -2,7 +2,7 @@ import { LANGUAGE_STORAGE_KEY } from '../storage-keys';
 
 export type Language = 'en' | 'ru';
 
-export const DEFAULT_LANGUAGE: Language = 'en';
+const DEFAULT_LANGUAGE: Language = 'en';
 export const LOCALES = { en: 'en-US', ru: 'ru-RU' } as const satisfies Record<Language, string>;
 export function readLanguagePreference(): Language {
   try {
