@@ -42,8 +42,6 @@ jobs:
           cache: npm
       - name: Install dependencies
         run: npm ci
-      - name: Lint Playwright and Vitest tests
-        run: npm run lint:tests
       - name: Run ESLint, SonarJS, type checks and Knip
         run: npm run analyze
       - name: Check circular dependencies and architecture with Dependency Cruiser

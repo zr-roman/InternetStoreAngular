@@ -61,7 +61,6 @@ npm start
 | `npm run analyze`            | ESLint, SonarJS, проверки Angular и TypeScript, поиск неиспользуемого кода через Knip                                               |
 | `npm run check:architecture` | Поиск циклов и [запрещённых зависимостей](.dependency-cruiser.json)                                                                 |
 | `npm run check:duplicates`   | Поиск дублирования в коде и тестах через jscpd                                                                                      |
-| `npm run lint:tests`         | Проверка E2E- и unit-тестов правилами Playwright и Vitest, без выполнения тестов                                                    |
 | `npm run lint`               | ESLint для Angular, тестов и корневых конфигураций TS/JS                                                                            |
 | `npm run format`             | Применить Prettier к исходникам, тестам, документации, настройкам и workflow                                                        |
 | `npm run format:check`       | Проверить форматирование без записи изменений, как в CI                                                                             |

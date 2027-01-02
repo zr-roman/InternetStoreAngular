@@ -24,8 +24,7 @@
     "check:architecture": "depcruise --config .dependency-cruiser.json src",
     "check:duplicates": "jscpd src tests --min-lines 5 --min-tokens 50 --threshold 3",
     "security:licenses": "license-checker --summary --no-color --excludePrivatePackages --failOn \"UNKNOWN;UNLICENSED\"",
-    "test:mutation": "stryker run",
-    "lint:tests": "eslint \"src/**/*.spec.ts\" \"tests/**/*.ts\" --max-warnings=0"
+    "test:mutation": "stryker run"
   },
   "private": true,
   "packageManager": "npm@11.21.3",
