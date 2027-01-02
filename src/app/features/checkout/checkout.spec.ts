@@ -13,6 +13,38 @@ describe('Checkout', () => {
   });
   afterEach(() => clearStoreStorage());
 
+  it('shows the order summary and a link back to the cart', () => {
+    const fixture = TestBed.createComponent(Checkout);
+    fixture.detectChanges();
+    const summary = fixture.nativeElement.querySelector('.order-summary') as HTMLElement;
+    expect(summary.querySelector('h2')?.textContent).toContain('Order summary');
+    expect(summary.querySelector('li')?.textContent).toContain('Laptop × 1');
+    expect(summary.querySelector('dd')?.textContent).toContain('$899');
+    expect(fixture.nativeElement.querySelector('a[href="/cart"]')).not.toBeNull();
+  });
+
+  it('focuses the first invalid field after showing its error', async () => {
+    const fixture = TestBed.createComponent(Checkout);
+    const checkout = fixture.componentInstance;
+    fixture.detectChanges();
+    checkout.submit();
+    await fixture.whenStable();
+    const name = fixture.nativeElement.querySelector(
+      'input[formcontrolname="name"]',
+    ) as HTMLInputElement;
+    expect(document.activeElement).toBe(name);
+    expect(name.getAttribute('aria-describedby')).toBe('name-error');
+
+    checkout.form.controls.name.setValue('Alex');
+    checkout.submit();
+    await fixture.whenStable();
+    const email = fixture.nativeElement.querySelector(
+      'input[formcontrolname="email"]',
+    ) as HTMLInputElement;
+    expect(document.activeElement).toBe(email);
+    expect(email.getAttribute('aria-describedby')).toBe('email-error');
+  });
+
   it('blocks invalid submissions and requires address only for delivery', () => {
     const fixture = TestBed.createComponent(Checkout);
     const checkout = fixture.componentInstance;

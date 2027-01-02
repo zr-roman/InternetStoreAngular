@@ -24,7 +24,7 @@
 
         <button
           type="button"
-          [disabled]="item.quantity >= item.product.stock"
+          [disabled]="item.quantity >= availableStock(item.product.stock)"
           aria-label="{{ i18n.text().increase }}: {{ item.product.text[i18n.language()].name }}"
           (click)="cartService.add(item.product)"
         >
@@ -55,10 +55,10 @@
   }
 
   @if (!cartService.isEmpty()) {
-    <h2>
-      {{ i18n.text().total }}:
-      {{ cartService.totalPrice() | currency: 'USD' : 'symbol' : '1.0-0' : i18n.locale() }}
-    </h2>
+    <dl class="cart-total" aria-live="polite" aria-atomic="true">
+      <dt>{{ i18n.text().total }}:</dt>
+      <dd>{{ cartService.totalPrice() | currency: 'USD' : 'symbol' : '1.0-0' : i18n.locale() }}</dd>
+    </dl>
 
     <a routerLink="/checkout">{{ i18n.text().checkout }}</a>
     <button type="button" (click)="cartService.clearWithUndo()">

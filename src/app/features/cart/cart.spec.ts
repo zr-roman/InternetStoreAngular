@@ -56,7 +56,7 @@ describe('Cart', () => {
 
   it('hides totals and actions for an empty cart', () => {
     expect(view.textContent).toContain('Корзина пуста');
-    expect(view.querySelector('h2')).toBeNull();
+    expect(view.querySelector('.cart-total')).toBeNull();
     expect(view.querySelector('button')).toBeNull();
   });
 
@@ -71,8 +71,9 @@ describe('Cart', () => {
     await fixture.whenStable();
     expect(view.querySelector('.quantity span')?.textContent).toBe('2');
     expect(view.querySelector('article > span')?.textContent.replace(/\D/g, '')).toBe('800');
-    expect(view.querySelector('h2')?.textContent.replace(/\D/g, '')).toBe('800');
+    expect(view.querySelector('.cart-total dd')?.textContent.replace(/\D/g, '')).toBe('800');
     expect(button('+').disabled).toBe(true);
+    expect(view.querySelector('.cart-total dt')?.textContent).toContain('Итого');
     button('−').click();
     await fixture.whenStable();
     expect(button('+').disabled).toBe(false);

@@ -68,5 +68,10 @@ test('checkout form accessibility', async ({ page }) => {
   await page.getByRole('button', { name: 'В корзину' }).first().click();
   await page.getByRole('link', { name: 'Корзина' }).click();
   await page.getByRole('link', { name: 'Оформление заказа' }).click();
+  await expect(page.getByRole('heading', { name: 'Состав заказа' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Вернуться в корзину' })).toBeVisible();
+  await checkAccessibility(page);
+  await page.getByRole('button', { name: 'Оформить заказ' }).click();
+  await expect(page.getByLabel('Имя')).toBeFocused();
   await checkAccessibility(page);
 });

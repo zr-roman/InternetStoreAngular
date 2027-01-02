@@ -358,6 +358,23 @@ describe('CartService', () => {
     expect(localStorage.getItem(LEGACY_CART_STORAGE_KEY)).not.toBeNull();
   });
 
+  it('removes a stranded legacy key after the next successful cart update', () => {
+    localStorage.setItem(LEGACY_CART_STORAGE_KEY, JSON.stringify([{ product: book, quantity: 1 }]));
+    vi.spyOn(Storage.prototype, 'removeItem').mockImplementationOnce(() => {
+      throw new Error('Removal blocked once');
+    });
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const cart = TestBed.inject(CartService);
+    expect(cart.items()).toEqual([{ product: book, quantity: 1 }]);
+    expect(localStorage.getItem(CART_STORAGE_KEY)).not.toBeNull();
+    expect(localStorage.getItem(LEGACY_CART_STORAGE_KEY)).not.toBeNull();
+    expect(warn).toHaveBeenCalledWith('Could not remove legacy cart from storage');
+
+    cart.add(pen);
+    expect(cart.totalQuantity()).toBe(2);
+    expect(localStorage.getItem(LEGACY_CART_STORAGE_KEY)).toBeNull();
+  });
+
   it('syncs external changes without writing them back and removes its listener on destroy', () => {
     const cart = TestBed.inject(CartService);
     const data = JSON.stringify([{ productId: book.id, quantity: 1 }]);

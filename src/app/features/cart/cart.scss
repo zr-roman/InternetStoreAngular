@@ -19,3 +19,14 @@
   margin: 4px 0 0;
   color: #475569;
 }
+
+.cart-total {
+  display: flex;
+  gap: 0.4rem;
+  font-size: 1.5rem;
+  font-weight: 700;
+
+  dd {
+    margin: 0;
+  }
+}

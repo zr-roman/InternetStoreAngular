@@ -6,7 +6,7 @@ function store(page: Page) {
   const cart = page.locator('app-cart');
   const header = page.getByRole('banner');
   const rows = cart.getByRole('article');
-  const total = cart.getByRole('heading', { level: 2 });
+  const total = cart.locator('.cart-total');
   const clear = cart.getByRole('button', { name: 'Очистить корзину' });
 
   async function buy(name: string) {
@@ -205,7 +205,7 @@ test('migrates a legacy cart and normalizes obsolete product snapshots', async (
   await page.getByRole('link', { name: 'Корзина' }).click();
   await expect(page.locator('app-cart article')).toHaveCount(1);
   await expect(page.locator('app-cart article')).toContainText('Ноутбук');
-  await expect(page.locator('app-cart h2')).toHaveText('Итого: 8 990 $');
+  await expect(page.locator('app-cart .cart-total')).toHaveText('Итого: 8 990 $');
   const saved = await page.evaluate(
     ({ cartKey, legacyKey }) => ({
       legacy: localStorage.getItem(legacyKey),
@@ -256,7 +256,15 @@ test('validates demo checkout and confirms an order', async ({ page }) => {
   await page.getByRole('link', { name: 'Корзина' }).click();
   await page.getByRole('link', { name: 'Оформление заказа' }).click();
   await expect(page).toHaveTitle('Оформление заказа · TechStore');
+  await expect(page.getByRole('heading', { name: 'Состав заказа' })).toBeVisible();
+  await expect(page.locator('.order-summary')).toContainText('Ноутбук × 1');
+  await expect(page.locator('.order-summary')).toContainText('Итого: 899 $');
+  await expect(page.getByRole('link', { name: 'Вернуться в корзину' })).toHaveAttribute(
+    'href',
+    '/cart',
+  );
   await page.getByRole('button', { name: 'Оформить заказ' }).click();
+  await expect(page.getByLabel('Имя')).toBeFocused();
   await expect(page.getByText('Заполните это поле')).toHaveCount(2);
   await page.getByLabel('Имя').fill('Alex');
   await page.getByLabel('Электронная почта').fill('alex@example.com');

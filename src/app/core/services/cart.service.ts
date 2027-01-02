@@ -108,7 +108,7 @@ export class CartService {
       // Retain the old data if writing the new format fails.
       try {
         localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(items));
-        localStorage.removeItem(LEGACY_CART_STORAGE_KEY);
+        this.removeLegacyCart();
       } catch {
         console.warn('Could not migrate cart in storage');
       }
@@ -118,11 +118,20 @@ export class CartService {
     }
   }
 
+  private removeLegacyCart(): void {
+    try {
+      localStorage.removeItem(LEGACY_CART_STORAGE_KEY);
+    } catch {
+      console.warn('Could not remove legacy cart from storage');
+    }
+  }
+
   private update(items: StoredCartItem[]): void {
     this.clearedCart.set(null);
     this.cartItems.set(items);
     try {
       localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(items));
+      this.removeLegacyCart();
     } catch {
       console.warn('Could not save cart to storage');
     }

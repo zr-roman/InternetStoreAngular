@@ -1,13 +1,22 @@
-import { Component, inject, signal } from '@angular/core';
+import {
+  afterNextRender,
+  Component,
+  ElementRef,
+  inject,
+  Injector,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
+import { CurrencyPipe } from '@angular/common';
 import { CartService } from '../../core/services/cart.service';
 import { LanguageService } from '../../core/services/language.service';
 
 @Component({
   selector: 'app-checkout',
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink, CurrencyPipe],
   templateUrl: './checkout.html',
   styles: [
     `
@@ -25,6 +34,12 @@ import { LanguageService } from '../../core/services/language.service';
         font: inherit;
         padding: 0.65rem;
       }
+      .order-summary {
+        margin-block: 1.5rem;
+      }
+      .order-summary dd {
+        margin-left: 0;
+      }
       .error {
         color: #b42318;
       }
@@ -33,6 +48,10 @@ import { LanguageService } from '../../core/services/language.service';
 })
 export class Checkout {
   readonly cart = inject(CartService);
+  private readonly injector = inject(Injector);
+  private readonly nameInput = viewChild<ElementRef<HTMLInputElement>>('nameInput');
+  private readonly emailInput = viewChild<ElementRef<HTMLInputElement>>('emailInput');
+  private readonly addressInput = viewChild<ElementRef<HTMLInputElement>>('addressInput');
   readonly i18n = inject(LanguageService);
   readonly submitted = signal(false);
   readonly confirmation = signal('');
@@ -67,10 +86,21 @@ export class Checkout {
     return control.invalid && (control.touched || this.submitted());
   }
 
+  private focusFirstInvalidField(): void {
+    let input: typeof this.nameInput | undefined;
+    if (this.form.controls.name.invalid) input = this.nameInput;
+    else if (this.form.controls.email.invalid) input = this.emailInput;
+    else if (this.form.controls.address.invalid) input = this.addressInput;
+    if (input) {
+      afterNextRender(() => input()?.nativeElement.focus(), { injector: this.injector });
+    }
+  }
+
   submit(): void {
     this.submitted.set(true);
     if (this.form.invalid || this.cart.isEmpty()) {
       this.form.markAllAsTouched();
+      if (this.form.invalid) this.focusFirstInvalidField();
       return;
     }
     // Demo checkout: no order is sent to a server.

@@ -7,10 +7,32 @@
   <a routerLink="/catalog">{{ i18n.text().backToCatalog }}</a>
 } @else {
   <p>{{ i18n.text().demoOrder }}</p>
+  @if (!cart.isEmpty()) {
+    <section class="order-summary" aria-labelledby="order-summary-title">
+      <h2 id="order-summary-title">{{ i18n.text().orderSummary }}</h2>
+      <ul>
+        @for (item of cart.items(); track item.product.id) {
+          <li>
+            {{ item.product.text[i18n.language()].name }} × {{ item.quantity }} —
+            {{
+              item.product.price * item.quantity
+                | currency: 'USD' : 'symbol' : '1.0-0' : i18n.locale()
+            }}
+          </li>
+        }
+      </ul>
+      <dl>
+        <dt>{{ i18n.text().total }}:</dt>
+        <dd>{{ cart.totalPrice() | currency: 'USD' : 'symbol' : '1.0-0' : i18n.locale() }}</dd>
+      </dl>
+    </section>
+  }
+  <a routerLink="/cart">{{ i18n.text().backToCart }}</a>
   <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
     <label
       >{{ i18n.text().customerName }}
       <input
+        #nameInput
         formControlName="name"
         autocomplete="name"
         [attr.aria-invalid]="showError('name')"
@@ -23,6 +45,7 @@
     <label
       >{{ i18n.text().email }}
       <input
+        #emailInput
         formControlName="email"
         type="email"
         autocomplete="email"
@@ -44,6 +67,7 @@
       <label
         >{{ i18n.text().address }}
         <input
+          #addressInput
           formControlName="address"
           autocomplete="street-address"
           [attr.aria-invalid]="showError('address')"
