@@ -13,6 +13,7 @@ import { RouterLink } from '@angular/router';
 import { CurrencyPipe } from '@angular/common';
 import { CartService } from '../../core/services/cart.service';
 import { LanguageService } from '../../core/services/language.service';
+import { OrderService } from '../../core/services/order.service';
 
 @Component({
   selector: 'app-checkout',
@@ -48,6 +49,7 @@ import { LanguageService } from '../../core/services/language.service';
 })
 export class Checkout {
   readonly cart = inject(CartService);
+  private readonly orders = inject(OrderService);
   private readonly injector = inject(Injector);
   private readonly nameInput = viewChild<ElementRef<HTMLInputElement>>('nameInput');
   private readonly emailInput = viewChild<ElementRef<HTMLInputElement>>('emailInput');
@@ -55,6 +57,8 @@ export class Checkout {
   readonly i18n = inject(LanguageService);
   readonly submitted = signal(false);
   readonly confirmation = signal('');
+  readonly orderError = signal(false);
+  readonly placing = signal(false);
   readonly form = new FormGroup({
     name: new FormControl('', {
       nonNullable: true,
@@ -96,15 +100,24 @@ export class Checkout {
     }
   }
 
-  submit(): void {
+  async submit(): Promise<void> {
+    if (this.placing()) return;
     this.submitted.set(true);
+    this.orderError.set(false);
     if (this.form.invalid || this.cart.isEmpty()) {
       this.form.markAllAsTouched();
       if (this.form.invalid) this.focusFirstInvalidField();
       return;
     }
-    // Demo checkout: no order is sent to a server.
-    this.confirmation.set('DEMO-' + Date.now().toString(36).toUpperCase());
-    this.cart.clear();
+
+    this.placing.set(true);
+    try {
+      const confirmation = await this.orders.placeOrder(this.form.getRawValue());
+      this.confirmation.set(confirmation.id);
+    } catch {
+      this.orderError.set(true);
+    } finally {
+      this.placing.set(false);
+    }
   }
 }

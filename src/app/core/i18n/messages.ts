@@ -35,6 +35,7 @@ const en = {
   invalidEmail: 'Enter a valid email',
   placeOrder: 'Place order',
   orderSuccess: 'Order placed.',
+  orderFailed: 'Could not place the order. Please try again.',
   demoOrder: 'Demo order. No data is sent and no payment is processed.',
 } as const;
 type MessageKey = keyof typeof en;
@@ -74,6 +75,7 @@ const ru = {
   invalidEmail: 'Введите корректный email',
   placeOrder: 'Оформить заказ',
   orderSuccess: 'Заказ оформлен.',
+  orderFailed: 'Не удалось оформить заказ. Попробуйте ещё раз.',
   demoOrder: 'Демонстрационный заказ. Данные не отправляются и оплата не производится.',
 } satisfies Messages;
 

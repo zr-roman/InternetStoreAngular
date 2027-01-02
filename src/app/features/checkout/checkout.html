@@ -81,6 +81,11 @@
     @if (cart.isEmpty()) {
       <p role="status">{{ i18n.text().emptyCart }}</p>
     }
-    <button type="submit" [disabled]="cart.isEmpty()">{{ i18n.text().placeOrder }}</button>
+    @if (orderError()) {
+      <p role="alert">{{ i18n.text().orderFailed }}</p>
+    }
+    <button type="submit" [disabled]="cart.isEmpty() || placing()">
+      {{ i18n.text().placeOrder }}
+    </button>
   </form>
 }
