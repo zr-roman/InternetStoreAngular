@@ -6,7 +6,7 @@ function store(page: Page) {
   const cart = page.locator('app-cart');
   const header = page.getByRole('banner');
   const rows = cart.getByRole('article');
-  const total = cart.locator('.cart-total');
+  const total = cart.locator('.cart-total dd');
   const clear = cart.getByRole('button', { name: 'Очистить корзину' });
 
   async function buy(name: string) {
@@ -66,14 +66,14 @@ test('merges duplicate products and recalculates totals after removal', async ({
   await buy('Ноутбук');
   await expect(rows).toHaveCount(2);
   await expect(header).toContainText('Корзина (3)');
-  await expect(total).toHaveText('Итого: 1 897 $');
+  await expect(total).toHaveText('1 897 $');
   const laptop = rows.filter({ hasText: 'Ноутбук' });
   await expect(laptop).toContainText('1 798 $');
   await laptop.getByRole('button', { name: 'Удалить: Ноутбук' }).click();
   await expect(rows).toHaveCount(1);
   await expect(rows).toContainText('Наушники');
   await expect(header).toContainText('Корзина (1)');
-  await expect(total).toHaveText('Итого: 99 $');
+  await expect(total).toHaveText('99 $');
 });
 
 test('updates quantity and removes the final unit with minus', async ({ page }) => {
@@ -81,10 +81,10 @@ test('updates quantity and removes the final unit with minus', async ({ page }) 
   await buy('Наушники');
   await rows.getByRole('button', { name: 'Увеличить количество: Наушники' }).click();
   await expect(header).toContainText('Корзина (2)');
-  await expect(total).toHaveText('Итого: 198 $');
+  await expect(total).toHaveText('198 $');
   const minus = rows.getByRole('button', { name: 'Уменьшить количество: Наушники' });
   await minus.click();
-  await expect(total).toHaveText('Итого: 99 $');
+  await expect(total).toHaveText('99 $');
   await minus.click();
   await expectEmpty();
 });
@@ -106,7 +106,7 @@ test('enforces stock limits from both the catalog and the cart', async ({ page }
   await expect(page.getByRole('button', { name: 'Достигнут лимит' })).toBeDisabled();
   await header.getByRole('link', { name: 'Корзина' }).click();
   await expect(header).toContainText('Корзина (5)');
-  await expect(total).toHaveText('Итого: 2 995 $');
+  await expect(total).toHaveText('2 995 $');
   await rows.getByRole('button', { name: 'Уменьшить количество: Смартфон' }).click();
   await expect(plus).toBeEnabled();
   await expect(header).toContainText('Корзина (4)');
@@ -128,7 +128,7 @@ test('restores the cart after reload and persists clearing it', async ({ page })
   await page.reload();
   await expect(rows).toHaveCount(2);
   await expect(header).toContainText('Корзина (3)');
-  await expect(total).toHaveText('Итого: 797 $');
+  await expect(total).toHaveText('797 $');
   await clear.click();
   await expectEmpty();
   await page.reload();
@@ -148,7 +148,7 @@ test('undoes bulk clearing and exposes product-specific actions', async ({ page 
   await expect(page.getByRole('status')).toHaveText('Корзина очищена.');
   await page.getByRole('button', { name: 'Отменить' }).click();
   await expect(rows).toHaveCount(2);
-  await expect(total).toHaveText('Итого: 998 $');
+  await expect(total).toHaveText('998 $');
   await expect(page.getByRole('button', { name: 'Отменить' })).toHaveCount(0);
 });
 
@@ -205,7 +205,7 @@ test('migrates a legacy cart and normalizes obsolete product snapshots', async (
   await page.getByRole('link', { name: 'Корзина' }).click();
   await expect(page.locator('app-cart article')).toHaveCount(1);
   await expect(page.locator('app-cart article')).toContainText('Ноутбук');
-  await expect(page.locator('app-cart .cart-total')).toHaveText('Итого: 8 990 $');
+  await expect(page.locator('app-cart .cart-total dd')).toHaveText('8 990 $');
   const saved = await page.evaluate(
     ({ cartKey, legacyKey }) => ({
       legacy: localStorage.getItem(legacyKey),
@@ -258,7 +258,7 @@ test('validates demo checkout and confirms an order', async ({ page }) => {
   await expect(page).toHaveTitle('Оформление заказа · TechStore');
   await expect(page.getByRole('heading', { name: 'Состав заказа' })).toBeVisible();
   await expect(page.locator('.order-summary')).toContainText('Ноутбук × 1');
-  await expect(page.locator('.order-summary')).toContainText('Итого: 899 $');
+  await expect(page.locator('.order-summary dl dd')).toHaveText('899 $');
   await expect(page.getByRole('link', { name: 'Вернуться в корзину' })).toHaveAttribute(
     'href',
     '/cart',
