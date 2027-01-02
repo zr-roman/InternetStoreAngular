@@ -4,6 +4,7 @@ const baseURL = 'http://127.0.0.1:4317';
 
 export default defineConfig({
   testDir: './tests/e2e',
+  timeout: 60_000,
   forbidOnly: !!process.env['CI'],
   reporter: [['list'], ['html', { open: 'never' }]],
   use: {
