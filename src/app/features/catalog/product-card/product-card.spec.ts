@@ -6,9 +6,6 @@ import { ProductCard } from './product-card';
 import { clearStoreStorage } from '../../../core/testing/storage';
 
 describe('ProductCard', () => {
-  beforeEach(() => clearStoreStorage());
-  afterEach(() => clearStoreStorage());
-  beforeEach(() => TestBed.configureTestingModule({ providers: [provideRouter([])] }));
   const product = {
     id: 1,
     text: {
@@ -22,12 +19,16 @@ describe('ProductCard', () => {
   let card: HTMLElement;
 
   beforeEach(() => {
+    clearStoreStorage();
+    TestBed.configureTestingModule({ providers: [provideRouter([])] });
     TestBed.inject(LanguageService).language.set('ru');
     fixture = TestBed.createComponent(ProductCard);
     fixture.componentRef.setInput('product', product);
     fixture.detectChanges();
     card = fixture.nativeElement;
   });
+
+  afterEach(() => clearStoreStorage());
 
   it('renders product details, price and availability', () => {
     expect(card.querySelector('h2')?.textContent).toContain(product.text.ru.name);
@@ -54,6 +55,7 @@ describe('ProductCard', () => {
     button.click();
     expect(listener).not.toHaveBeenCalled();
   });
+
   it('shows the limit and re-enables adding after quantity decreases', () => {
     const listener = vi.fn();
     fixture.componentInstance.addToCart.subscribe(listener);
