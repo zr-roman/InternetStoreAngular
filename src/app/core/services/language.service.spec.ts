@@ -63,6 +63,15 @@ describe('LanguageService', () => {
     expect(service.text().catalog).toBe('Каталог товаров');
   });
 
+  it.each([-1, 1.5, NaN, Infinity, Number.MAX_SAFE_INTEGER + 1])(
+    'treats invalid stock %s as unavailable in both languages',
+    (stock) => {
+      const service = TestBed.inject(LanguageService);
+      expect(service.purchaseLabel(stock, 0)).toBe('Out of stock');
+      service.language.set('ru');
+      expect(service.purchaseLabel(stock, 0)).toBe('Нет в наличии');
+    },
+  );
   it('provides localized purchase labels for each availability state', () => {
     const service = TestBed.inject(LanguageService);
     expect(service.purchaseLabel(0, 0)).toBe('Out of stock');

@@ -1,6 +1,7 @@
 import { computed, effect, Injectable, signal } from '@angular/core';
 import { LOCALES, readLanguagePreference, saveLanguagePreference } from '../i18n/language';
 import { MESSAGES } from '../i18n/messages';
+import { availableStock } from '../models/product-stock';
 
 @Injectable({ providedIn: 'root' })
 export class LanguageService {
@@ -13,8 +14,9 @@ export class LanguageService {
   }
 
   purchaseLabel(stock: number, quantity: number): string {
-    if (stock === 0) return this.text().unavailable;
-    if (quantity >= stock) return this.text().stockLimit;
+    const stockLimit = availableStock(stock);
+    if (stockLimit === 0) return this.text().unavailable;
+    if (quantity >= stockLimit) return this.text().stockLimit;
     return this.text().buy;
   }
 }
