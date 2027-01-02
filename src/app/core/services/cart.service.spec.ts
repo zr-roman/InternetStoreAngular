@@ -1,8 +1,11 @@
+import { DOCUMENT } from '@angular/common';
+import { PLATFORM_ID } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { vi } from 'vitest';
 import { Product } from '../models/product';
 import { PRODUCTS } from '../data/products';
 import { CART_CATALOG, CartService } from './cart.service';
+import { CART_STORAGE } from './cart-storage';
 import { CART_STORAGE_KEY, LEGACY_CART_STORAGE_KEY } from '../storage-keys';
 import { clearStoreStorage } from '../testing/storage';
 
@@ -62,6 +65,47 @@ describe('CartService', () => {
     const cart = TestBed.inject(CartService);
     cart.add(PRODUCTS[0]);
     expect(cart.items()).toEqual([{ product: PRODUCTS[0], quantity: 1 }]);
+  });
+
+  it('uses an in-memory cart without browser storage on the server', () => {
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: PLATFORM_ID, useValue: 'server' },
+        { provide: CART_CATALOG, useValue: [book] },
+      ],
+    });
+    const storage = TestBed.inject(CART_STORAGE);
+    expect(storage.getItem(CART_STORAGE_KEY)).toBeNull();
+    const cart = TestBed.inject(CartService);
+    cart.add(book);
+    expect(cart.totalPrice()).toBe(350);
+    expect(localStorage.getItem(CART_STORAGE_KEY)).toBeNull();
+    cart.clear();
+    expect(cart.isEmpty()).toBe(true);
+  });
+
+  it('uses an in-memory cart when browser storage access is blocked', () => {
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: CART_CATALOG, useValue: [book] },
+        {
+          provide: DOCUMENT,
+          useValue: {
+            defaultView: {
+              get localStorage() {
+                throw new Error('Storage denied');
+              },
+            },
+          },
+        },
+      ],
+    });
+    const cart = TestBed.inject(CartService);
+    cart.add(book);
+    expect(cart.items()).toEqual([{ product: book, quantity: 1 }]);
+    expect(localStorage.getItem(CART_STORAGE_KEY)).toBeNull();
   });
 
   it('keeps a free product in the cart with a zero total', () => {
@@ -180,7 +224,7 @@ describe('CartService', () => {
   it('does not write when an unknown product is removed or decreased', () => {
     const cart = TestBed.inject(CartService);
     cart.add(book);
-    const write = vi.spyOn(Storage.prototype, 'setItem');
+    const write = vi.spyOn(TestBed.inject(CART_STORAGE), 'setItem');
     cart.remove(999);
     cart.decrease(999);
     expect(write).not.toHaveBeenCalled();
@@ -201,7 +245,7 @@ describe('CartService', () => {
 
   it('clears the undo option without writing when the cart is already empty', () => {
     const cart = TestBed.inject(CartService);
-    const write = vi.spyOn(Storage.prototype, 'setItem');
+    const write = vi.spyOn(TestBed.inject(CART_STORAGE), 'setItem');
     cart.clear();
     expect(write).not.toHaveBeenCalled();
 
@@ -218,7 +262,7 @@ describe('CartService', () => {
     const cart = TestBed.inject(CartService);
     cart.add(book);
     cart.clearWithUndo();
-    const write = vi.spyOn(Storage.prototype, 'setItem');
+    const write = vi.spyOn(TestBed.inject(CART_STORAGE), 'setItem');
     cart.clearWithUndo();
     expect(cart.canUndoClear()).toBe(true);
     expect(write).not.toHaveBeenCalled();
@@ -349,7 +393,7 @@ describe('CartService', () => {
 
   it('preserves old data and the in-memory cart when migration cannot be saved', () => {
     localStorage.setItem(LEGACY_CART_STORAGE_KEY, JSON.stringify([{ product: book, quantity: 1 }]));
-    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+    vi.spyOn(TestBed.inject(CART_STORAGE), 'setItem').mockImplementation(() => {
       throw new Error('blocked');
     });
     vi.spyOn(console, 'warn').mockImplementation(() => undefined);
@@ -360,7 +404,7 @@ describe('CartService', () => {
 
   it('removes a stranded legacy key after the next successful cart update', () => {
     localStorage.setItem(LEGACY_CART_STORAGE_KEY, JSON.stringify([{ product: book, quantity: 1 }]));
-    vi.spyOn(Storage.prototype, 'removeItem').mockImplementationOnce(() => {
+    vi.spyOn(TestBed.inject(CART_STORAGE), 'removeItem').mockImplementationOnce(() => {
       throw new Error('Removal blocked once');
     });
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
@@ -379,7 +423,7 @@ describe('CartService', () => {
     const cart = TestBed.inject(CartService);
     const data = JSON.stringify([{ productId: book.id, quantity: 1 }]);
     localStorage.setItem(CART_STORAGE_KEY, data);
-    const write = vi.spyOn(Storage.prototype, 'setItem');
+    const write = vi.spyOn(TestBed.inject(CART_STORAGE), 'setItem');
     window.dispatchEvent(
       new StorageEvent('storage', {
         key: CART_STORAGE_KEY,
@@ -438,7 +482,7 @@ describe('CartService', () => {
     const cart = TestBed.inject(CartService);
     cart.add(book);
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
-    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+    vi.spyOn(TestBed.inject(CART_STORAGE), 'getItem').mockImplementation(() => {
       throw new Error('Read denied');
     });
 
@@ -451,10 +495,10 @@ describe('CartService', () => {
   });
 
   it('keeps the cart usable when storage is unavailable', () => {
-    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+    vi.spyOn(TestBed.inject(CART_STORAGE), 'getItem').mockImplementation(() => {
       throw new Error('Read denied');
     });
-    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+    vi.spyOn(TestBed.inject(CART_STORAGE), 'setItem').mockImplementation(() => {
       throw new Error('Write denied');
     });
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
@@ -464,6 +508,7 @@ describe('CartService', () => {
     expect(cart.totalPrice()).toBe(350);
     expect(warn).toHaveBeenCalled();
   });
+
   it('keeps the quantity lookup in sync with additions, removal and clearing', () => {
     const cart = TestBed.inject(CartService);
     expect(cart.quantitiesById().get(book.id)).toBeUndefined();

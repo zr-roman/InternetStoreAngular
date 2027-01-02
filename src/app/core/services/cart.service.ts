@@ -4,6 +4,7 @@ import { CartItem } from '../models/cart-item';
 import { availableStock } from '../models/product-stock';
 import { Product } from '../models/product';
 import { CART_STORAGE_KEY, LEGACY_CART_STORAGE_KEY } from '../storage-keys';
+import { CART_STORAGE } from './cart-storage';
 
 export const CART_CATALOG = new InjectionToken<readonly Product[]>('Cart catalog', {
   providedIn: 'root',
@@ -18,6 +19,7 @@ interface StoredCartItem {
 @Injectable({ providedIn: 'root' })
 export class CartService {
   private readonly catalog = inject(CART_CATALOG);
+  private readonly storage = inject(CART_STORAGE);
   private readonly cartItems = signal<StoredCartItem[]>(this.loadCart());
   private readonly clearedCart = signal<StoredCartItem[] | null>(null);
 
@@ -44,24 +46,16 @@ export class CartService {
   readonly canUndoClear = computed(() => this.clearedCart() !== null && this.isEmpty());
 
   constructor() {
-    if (typeof window !== 'undefined') {
-      const onStorage = (event: StorageEvent) => {
-        try {
-          if (
-            event.storageArea !== window.localStorage ||
-            (event.key !== CART_STORAGE_KEY && event.key !== null)
-          )
-            return;
-          const value = window.localStorage.getItem(CART_STORAGE_KEY);
-          this.cartItems.set(value === null ? [] : this.parseCart(value, false));
-          this.clearedCart.set(null);
-        } catch {
-          console.warn('Could not read cart from storage');
-        }
-      };
-      window.addEventListener('storage', onStorage);
-      inject(DestroyRef).onDestroy(() => window.removeEventListener('storage', onStorage));
-    }
+    const unsubscribe = this.storage.subscribe(() => {
+      try {
+        const value = this.storage.getItem(CART_STORAGE_KEY);
+        this.cartItems.set(value === null ? [] : this.parseCart(value, false));
+        this.clearedCart.set(null);
+      } catch {
+        console.warn('Could not read cart from storage');
+      }
+    });
+    inject(DestroyRef).onDestroy(unsubscribe);
   }
 
   private normalize(value: unknown, legacy: boolean): StoredCartItem[] {
@@ -100,14 +94,14 @@ export class CartService {
 
   private loadCart(): StoredCartItem[] {
     try {
-      const saved = localStorage.getItem(CART_STORAGE_KEY);
+      const saved = this.storage.getItem(CART_STORAGE_KEY);
       if (saved !== null) return this.parseCart(saved, false);
-      const legacy = localStorage.getItem(LEGACY_CART_STORAGE_KEY);
+      const legacy = this.storage.getItem(LEGACY_CART_STORAGE_KEY);
       if (legacy === null) return [];
       const items = this.parseCart(legacy, true);
       // Retain the old data if writing the new format fails.
       try {
-        localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(items));
+        this.storage.setItem(CART_STORAGE_KEY, JSON.stringify(items));
         this.removeLegacyCart();
       } catch {
         console.warn('Could not migrate cart in storage');
@@ -120,7 +114,7 @@ export class CartService {
 
   private removeLegacyCart(): void {
     try {
-      localStorage.removeItem(LEGACY_CART_STORAGE_KEY);
+      this.storage.removeItem(LEGACY_CART_STORAGE_KEY);
     } catch {
       console.warn('Could not remove legacy cart from storage');
     }
@@ -130,7 +124,7 @@ export class CartService {
     this.clearedCart.set(null);
     this.cartItems.set(items);
     try {
-      localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(items));
+      this.storage.setItem(CART_STORAGE_KEY, JSON.stringify(items));
       this.removeLegacyCart();
     } catch {
       console.warn('Could not save cart to storage');
