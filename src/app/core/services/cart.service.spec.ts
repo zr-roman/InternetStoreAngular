@@ -45,8 +45,8 @@ describe('CartService', () => {
     clearStoreStorage();
   });
 
-  it('refreshes ruble prices from the USD catalog when restoring an older cart', () => {
-    const product = { ...book, name: 'Old name', price: 89990 };
+  it('uses current catalog data when migrating a legacy cart', () => {
+    const product = { ...book, name: 'Old name', price: 999 };
     localStorage.setItem(LEGACY_CART_STORAGE_KEY, JSON.stringify([{ product, quantity: 2 }]));
     const cart = TestBed.inject(CartService);
     expect(cart.totalQuantity()).toBe(2);
