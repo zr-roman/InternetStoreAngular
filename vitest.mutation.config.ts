@@ -5,7 +5,10 @@ export default defineConfig({
   test: {
     globals: true,
     environment: 'jsdom',
-    include: ['src/app/core/services/*.service.spec.ts', 'src/app/page-title.spec.ts'],
+    include: [
+      'src/app/core/services/*.service.spec.ts',
+      'src/app/core/services/page-title.strategy.spec.ts',
+    ],
     setupFiles: ['./mutation.setup.ts'],
   },
 });
