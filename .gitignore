@@ -45,6 +45,7 @@ Thumbs.db
 
 # Playwright
 /playwright-report/
+/production-smoke-report/
 /test-results/
 
 # Lighthouse CI

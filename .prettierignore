@@ -5,6 +5,7 @@ dist/
 out-tsc/
 coverage/
 playwright-report/
+production-smoke-report/
 test-results/
 accessibility-report/
 lighthouse-report/
