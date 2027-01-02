@@ -54,7 +54,7 @@ npm start
 | ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
 | `npm test`                   | Запуск тестов Angular с перезапуском при изменении файлов                                                                           |
 | `npm run test:coverage`      | Однократный запуск Vitest с проверкой порогов покрытия V8                                                                           |
-| `npm run test:mutation`      | Мутационное тестирование [сервисов](stryker.config.json) через Stryker                                                              |
+| `npm run test:mutation`      | Мутационное тестирование [сервисов и заголовков страниц](stryker.config.json) через Stryker                                         |
 | `npm run test:e2e`           | [Сценарии магазина](tests/e2e/store.spec.ts) в настольном и мобильном профилях Chromium                                             |
 | `npm run test:smoke`         | Проверка прямого маршрута и сохранения корзины в [production-сборке](tests/production/smoke.spec.ts)                                |
 | `npm run test:accessibility` | Проверка [состояний магазина](tests/accessibility/store.spec.ts) через axe-core                                                     |

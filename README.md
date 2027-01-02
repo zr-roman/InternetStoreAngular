@@ -54,7 +54,7 @@ Run these commands from the repository root. Install Chromium once for the Playw
 | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
 | `npm test`                   | Run Angular tests in watch mode                                                                                          |
 | `npm run test:coverage`      | Run Vitest once and enforce V8 coverage thresholds                                                                       |
-| `npm run test:mutation`      | Run Stryker against [core services](stryker.config.json)                                                                 |
+| `npm run test:mutation`      | Run Stryker against [core services and page titles](stryker.config.json)                                                 |
 | `npm run test:e2e`           | Run [store scenarios](tests/e2e/store.spec.ts) in desktop and mobile Chromium                                            |
 | `npm run test:smoke`         | Check a direct route and cart persistence in the [production bundle](tests/production/smoke.spec.ts)                     |
 | `npm run test:accessibility` | Check [storefront states](tests/accessibility/store.spec.ts) with axe-core                                               |

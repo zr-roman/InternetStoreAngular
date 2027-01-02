@@ -2,7 +2,7 @@
   "$schema": "./node_modules/@stryker-mutator/core/schema/stryker-schema.json",
   "testRunner": "vitest",
   "vitest": { "configFile": "vitest.mutation.config.ts" },
-  "mutate": ["src/app/core/services/*.service.ts"],
+  "mutate": ["src/app/core/services/*.service.ts", "src/app/core/services/page-title.strategy.ts"],
   "coverageAnalysis": "perTest",
   "concurrency": 2,
   "reporters": ["clear-text", "html", "json"],

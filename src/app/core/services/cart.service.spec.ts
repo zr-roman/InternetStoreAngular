@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { vi } from 'vitest';
 import { Product } from '../models/product';
+import { PRODUCTS } from '../data/products';
 import { CART_CATALOG, CartService } from './cart.service';
 import { CART_STORAGE_KEY, LEGACY_CART_STORAGE_KEY } from '../storage-keys';
 import { clearStoreStorage } from '../testing/storage';
@@ -52,6 +53,15 @@ describe('CartService', () => {
     expect(cart.totalPrice()).toBe(700);
     expect(cart.items()[0].product.text).toEqual(book.text);
     expect(localStorage.getItem(LEGACY_CART_STORAGE_KEY)).toBeNull();
+  });
+
+  it('uses the bundled catalog when no catalog override is provided', () => {
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({});
+    expect(TestBed.inject(CART_CATALOG)).toBe(PRODUCTS);
+    const cart = TestBed.inject(CartService);
+    cart.add(PRODUCTS[0]);
+    expect(cart.items()).toEqual([{ product: PRODUCTS[0], quantity: 1 }]);
   });
 
   it('keeps a free product in the cart with a zero total', () => {
@@ -167,6 +177,69 @@ describe('CartService', () => {
     expect(cart.items()).toEqual([{ product: book, quantity: 1 }]);
   });
 
+  it('does not write when an unknown product is removed or decreased', () => {
+    const cart = TestBed.inject(CartService);
+    cart.add(book);
+    const write = vi.spyOn(Storage.prototype, 'setItem');
+    cart.remove(999);
+    cart.decrease(999);
+    expect(write).not.toHaveBeenCalled();
+    expect(cart.items()).toEqual([{ product: book, quantity: 1 }]);
+  });
+
+  it('rejects an unknown product and a catalog product with no stock', () => {
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [{ provide: CART_CATALOG, useValue: [{ ...book, stock: 0 }] }],
+    });
+    const cart = TestBed.inject(CartService);
+    cart.add({ ...book, id: 999 });
+    cart.add(book);
+    expect(cart.items()).toEqual([]);
+    expect(localStorage.getItem(CART_STORAGE_KEY)).toBeNull();
+  });
+
+  it('clears the undo option without writing when the cart is already empty', () => {
+    const cart = TestBed.inject(CartService);
+    const write = vi.spyOn(Storage.prototype, 'setItem');
+    cart.clear();
+    expect(write).not.toHaveBeenCalled();
+
+    cart.add(book);
+    cart.clearWithUndo();
+    expect(cart.canUndoClear()).toBe(true);
+    write.mockClear();
+    cart.clear();
+    expect(cart.canUndoClear()).toBe(false);
+    expect(write).not.toHaveBeenCalled();
+  });
+
+  it('keeps one undo snapshot when clear is repeated on an empty cart', () => {
+    const cart = TestBed.inject(CartService);
+    cart.add(book);
+    cart.clearWithUndo();
+    const write = vi.spyOn(Storage.prototype, 'setItem');
+    cart.clearWithUndo();
+    expect(cart.canUndoClear()).toBe(true);
+    expect(write).not.toHaveBeenCalled();
+    cart.undoClear();
+    expect(cart.items()).toEqual([{ product: book, quantity: 1 }]);
+  });
+
+  it('clamps an undone quantity to the current catalog stock', () => {
+    const limited = { ...book };
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [{ provide: CART_CATALOG, useValue: [limited] }],
+    });
+    const cart = TestBed.inject(CartService);
+    addCopies(cart, limited, 2);
+    cart.clearWithUndo();
+    limited.stock = 1;
+    cart.undoClear();
+    expect(cart.items()).toEqual([{ product: limited, quantity: 1 }]);
+  });
+
   it('persists changes and restores the cart in a fresh injector', () => {
     const cart = TestBed.inject(CartService);
     addCopies(cart, book, 2);
@@ -209,6 +282,60 @@ describe('CartService', () => {
       { product: book, quantity: 2 },
       { product: pen, quantity: 1 },
     ]);
+  });
+
+  it('keeps valid stored lines while rejecting malformed IDs and quantities', () => {
+    localStorage.setItem(
+      CART_STORAGE_KEY,
+      JSON.stringify([
+        null,
+        7,
+        'invalid',
+        {},
+        { productId: '1', quantity: 1 },
+        { productId: 1.5, quantity: 1 },
+        { productId: Number.NaN, quantity: 1 },
+        { productId: null, quantity: 1 },
+        { productId: book.id, quantity: '1' },
+        { productId: book.id, quantity: 0 },
+        { productId: book.id, quantity: null },
+        { productId: book.id, quantity: Number.NaN },
+        { productId: pen.id, quantity: 2 },
+      ]),
+    );
+    expect(TestBed.inject(CartService).items()).toEqual([{ product: pen, quantity: 2 }]);
+  });
+
+  it('keeps valid legacy lines when other product snapshots are malformed', () => {
+    localStorage.setItem(
+      LEGACY_CART_STORAGE_KEY,
+      JSON.stringify([
+        { product: null, quantity: 1 },
+        { product: 7, quantity: 1 },
+        { product: 'invalid', quantity: 1 },
+        { product: { id: '1' }, quantity: 1 },
+        { product: { id: book.id }, quantity: 1 },
+      ]),
+    );
+    const cart = TestBed.inject(CartService);
+    expect(cart.items()).toEqual([{ product: book, quantity: 1 }]);
+    expect(localStorage.getItem(LEGACY_CART_STORAGE_KEY)).toBeNull();
+  });
+
+  it.each([0, -1, 1.5, NaN, null])('drops catalog stock %s without losing other lines', (stock) => {
+    const unavailable = { ...book, stock: stock as number };
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [{ provide: CART_CATALOG, useValue: [unavailable, pen] }],
+    });
+    localStorage.setItem(
+      CART_STORAGE_KEY,
+      JSON.stringify([
+        { productId: book.id, quantity: 1 },
+        { productId: pen.id, quantity: 1 },
+      ]),
+    );
+    expect(TestBed.inject(CartService).items()).toEqual([{ product: pen, quantity: 1 }]);
   });
 
   it('drops products that have no remaining stock', () => {
